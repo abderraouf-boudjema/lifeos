@@ -6,7 +6,7 @@ Zero cloud dependencies. Your data stays in a local SQLite database with full JS
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-6E72EE.svg)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-4CC2E0.svg)](https://flutter.dev)
-[![Offline First](https://img.shields.io/badge/Data-100%25%20Local%20SQLite-34C78D.svg)](docs/AUDIO_LICENSES.md)
+[![Offline First](https://img.shields.io/badge/Data-100%25%20Local%20SQLite-34C78D.svg)](#tech-stack)
 
 ---
 
@@ -38,7 +38,7 @@ Zero cloud dependencies. Your data stays in a local SQLite database with full JS
 - **Dashboard**: live overview, today's prayers, Ambient Audio card, and database status.
 - **Goals Locking Engine**: SQLite trigger-enforced immutable goal snapshots, version history, monthly review change-request workflow, and documented emergency exceptions.
 - **Tasks, Habits, Calendar, Projects, Quran Progress, Prayer Logs, Health Records, and Monthly Reviews**.
-- **Full JSON Backup & Restore** across all 35 Drift/SQLite tables (Schema v7).
+- **Full JSON Backup & Restore** across all 36 Drift/SQLite tables (Schema v8).
 
 ---
 
@@ -47,7 +47,7 @@ Zero cloud dependencies. Your data stays in a local SQLite database with full JS
 - **UI:** Flutter (Material 3, custom dark charcoal / indigo / cyan design system, `lucide_icons_flutter`, Inter via `google_fonts`)
 - **State Management:** Riverpod (`flutter_riverpod`)
 - **Routing:** GoRouter (`go_router`)
-- **Database:** Drift / SQLite (`drift`, `drift_flutter`) — local-first, schema v7 (35 tables)
+- **Database:** Drift / SQLite (`drift`, `drift_flutter`) — local-first, schema v8 (36 tables)
 - **Platforms:** Linux Desktop, Android, Web
 
 ---

@@ -161,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
               title: 'Versioned local backup',
-              subtitle: 'Export or restore all 27 SQLite tables as JSON',
+              subtitle: 'Export or restore all SQLite tables as JSON',
               icon: LifeOsIcons.download,
               iconColor: surfaces.accentPrimary,
               child: Column(
