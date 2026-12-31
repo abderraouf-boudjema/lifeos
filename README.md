@@ -16,7 +16,7 @@ LifeOS keeps everything local in one offline SQLite database — no account, no 
 - **Prayer** — Offline astronomical calculation (Fajr 18° / Isha 17°), minute adjustments, manual overrides, and Android scheduled reminders.
 - **Goals & Monthly Review** — SQLite-locked goals with version history, change requests, and review logs.
 - **Daily Modules** — Tasks, habits, calendar, projects, Quran progress, and local health records.
-- **Ambient Audio** — Offline shared player with 16 bundled CC0 Lo-fi & Nature tracks.
+- **Ambient Audio** — Offline shared player with 26 bundled CC0 Lo-fi & Nature tracks.
 - **Backup & Offline Fonts** — JSON export/restore across all 36 SQLite tables (Schema v8) and bundled Inter fonts.
 
 ## Quick Start

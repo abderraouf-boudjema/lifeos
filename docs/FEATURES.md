@@ -25,7 +25,7 @@
 ### Ambient Audio (Offline-first)
 - **Shared global playback engine** synced across the Dashboard, Study Center, global mini-player, full player screen, and `/ambient-audio` library.
 - Independent of the Study Timer.
-- **Bundled CC0 audio (16 tracks):** 9 Lo-fi instrumental tracks (`btahir/open-lofi`, `uncle-sheepsky/duru-ai-cc0-bgm`) and 7 seamless Nature loops (`jaimebg/Ambio`). See [`AUDIO_LICENSES.md`](AUDIO_LICENSES.md).
+- **Bundled CC0 audio (26 tracks):** 19 Lo-fi instrumental tracks (`btahir/open-lofi`, `uncle-sheepsky/duru-ai-cc0-bgm`) and 7 seamless Nature loops (`jaimebg/Ambio`). See [`AUDIO_LICENSES.md`](AUDIO_LICENSES.md).
 - **Quran audio slots (offline-pending):** no copyrighted recitations are bundled in this MIT repository. Place authorized files locally under `~/Documents/lifeos_audio/quran/` to play offline on Linux without rebuilding.
 - Linux playback runs via `mpv` IPC (no heavy GStreamer dev headers required).
 

@@ -110,9 +110,9 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime.utc(2026, 12, 31, 7, 30);
 
-  test('manifest and catalog match; all 16 CC0 bundled audio files exist on disk',
+  test('manifest and catalog match; all 26 CC0 bundled audio files exist on disk',
       () {
-    expect(BundledAudioCatalog.tracks, hasLength(19));
+    expect(BundledAudioCatalog.tracks, hasLength(29));
 
     // Check manifest JSON validity and ID parity.
     final manifestJson =
@@ -125,7 +125,7 @@ void main() {
     final bundled = BundledAudioCatalog.tracks
         .where((t) => t.category != AudioCategory.quran)
         .toList();
-    expect(bundled, hasLength(16));
+    expect(bundled, hasLength(26));
     for (final t in bundled) {
       expect(t.availability, AudioAvailability.bundled);
       expect(t.hasPlayableSource, isTrue);

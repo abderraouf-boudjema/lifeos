@@ -23,6 +23,16 @@ No recording is bundled unless its redistribution rights are explicitly verified
 | `7a4c2f10-0103-4a2b-9c3d-000000000003` | Coffee Ring Notebook | `assets/audio/lofi/openlofi-coffee-ring-notebook.mp3` | 131s (2:11) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
 | `7a4c2f10-0104-4a2b-9c3d-000000000004` | Terminal Rain | `assets/audio/lofi/openlofi-terminal-rain.mp3` | 124s (2:04) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
 | `7a4c2f10-0105-4a2b-9c3d-000000000005` | Paper Lantern Rain | `assets/audio/lofi/openlofi-paper-lantern-rain.mp3` | 165s (2:45) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0106-4a2b-9c3d-000000000006` | 3 AM Echoes | `assets/audio/lofi/openlofi-3-am-echoes.mp3` | 97s (1:37) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0107-4a2b-9c3d-000000000007` | After School Rain | `assets/audio/lofi/openlofi-after-school-rain.mp3` | 97s (1:37) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0108-4a2b-9c3d-000000000008` | Aurora On Mute | `assets/audio/lofi/openlofi-aurora-on-mute.mp3` | 178s (2:58) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0109-4a2b-9c3d-000000000009` | Cursor After Midnight | `assets/audio/lofi/openlofi-cursor-after-midnight.mp3` | 232s (3:52) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0110-4a2b-9c3d-000000000010` | Deep Space Loop | `assets/audio/lofi/openlofi-deep-space-loop.mp3` | 160s (2:40) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0111-4a2b-9c3d-000000000011` | Dog-Eared Pages | `assets/audio/lofi/openlofi-dog-eared-pages.mp3` | 168s (2:48) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0112-4a2b-9c3d-000000000012` | Margin Notes At Dusk | `assets/audio/lofi/openlofi-margin-notes-at-dusk.mp3` | 135s (2:15) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0113-4a2b-9c3d-000000000013` | Midnight Window Glow | `assets/audio/lofi/openlofi-midnight-window-glow.mp3` | 135s (2:15) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0114-4a2b-9c3d-000000000014` | Morning Pages | `assets/audio/lofi/openlofi-morning-pages.mp3` | 133s (2:13) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
+| `7a4c2f10-0115-4a2b-9c3d-000000000015` | Stacks Of Quiet Books | `assets/audio/lofi/openlofi-stacks-of-quiet-books.mp3` | 180s (3:00) | CC0 1.0 Universal | https://github.com/btahir/open-lofi |
 
 ### Source 2: DURU-AI CC0 BGM (`uncle-sheepsky/duru-ai-cc0-bgm`)
 - **Repository:** https://github.com/uncle-sheepsky/duru-ai-cc0-bgm
