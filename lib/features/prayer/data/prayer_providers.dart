@@ -5,6 +5,7 @@ import '../../../core/services/core_providers.dart';
 import '../../../core/utils/date_key.dart';
 import '../domain/prayer_models.dart';
 import '../domain/prayer_repository.dart';
+import '../domain/prayer_time_calculator.dart';
 import 'drift_prayer_repository.dart';
 
 final prayerRepositoryProvider = Provider<PrayerRepository>((ref) {
@@ -38,3 +39,25 @@ final prayerRecentLogsProvider = StreamProvider<List<PrayerLogEntry>>((ref) {
 final prayerSettingsProvider = StreamProvider<List<PrayerTimeSetting>>((ref) {
   return ref.watch(prayerRepositoryProvider).watchSettings();
 });
+
+final prayerLocationPreferencesProvider =
+    StreamProvider<PrayerLocationPreferences>((ref) {
+      return ref.watch(prayerRepositoryProvider).watchLocationPreferences();
+    });
+
+/// Resolves calculated or manually overridden prayer times for a local [date].
+final resolvedPrayerTimesProvider =
+    Provider.family<Map<PrayerName, ResolvedPrayerTime>, DateTime>((
+      ref,
+      date,
+    ) {
+      final prefs =
+          ref.watch(prayerLocationPreferencesProvider).value ??
+          const PrayerLocationPreferences();
+      final settings = ref.watch(prayerSettingsProvider).value ?? const [];
+      return PrayerTimeCalculator.resolveAll(
+        localDate: date,
+        prefs: prefs,
+        settings: settings,
+      );
+    });

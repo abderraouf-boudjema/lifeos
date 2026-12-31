@@ -88,6 +88,7 @@ class DashboardScreen extends ConsumerWidget {
         .intersection(activeHabitIds);
 
     final todayPrayers = ref.watch(todayPrayerLogsProvider).value ?? const [];
+    final resolvedPrayerTimes = ref.watch(resolvedPrayerTimesProvider(today));
     final prayerByName = <PrayerName, PrayerLogEntry>{
       for (final log in todayPrayers) log.prayerName: log,
     };
@@ -389,6 +390,9 @@ class DashboardScreen extends ConsumerWidget {
                               _buildPrayerRow(
                                 prayer: PrayerName.values[i],
                                 entry: prayerByName[PrayerName.values[i]],
+                                timeLabel: resolvedPrayerTimes[PrayerName.values[i]]
+                                        ?.formattedTime ??
+                                    '--:--',
                                 onTap: () => context.go('/prayer'),
                               ),
                             ],
@@ -532,6 +536,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget _buildPrayerRow({
     required PrayerName prayer,
     required PrayerLogEntry? entry,
+    required String timeLabel,
     required VoidCallback onTap,
   }) {
     final status = entry?.status;
@@ -546,7 +551,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return PrayerStatusCard(
       name: prayer.label,
-      timeLabel: prayer.defaultLocalTime,
+      timeLabel: timeLabel,
       statusLabel: label,
       isCompleted: status == PrayerStatus.mosqueOnTime ||
           status == PrayerStatus.homeOnTime ||

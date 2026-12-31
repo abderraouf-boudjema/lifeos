@@ -34,6 +34,8 @@ class DatabaseSummary {
 ///   `academic_note_links`).
 /// - v7: Ambient Audio (`audio_favorites`, `audio_playback_history`,
 ///   `audio_preferences`).
+/// - v8: Offline prayer time calculation (`prayer_preferences`, additive
+///   `adjustment_minutes` and `is_manual_override` on `prayer_settings`).
 @DriftDatabase(
   tables: [
     LifeAreas,
@@ -58,6 +60,7 @@ class DatabaseSummary {
     SyncOutbox,
     PrayerLogs,
     PrayerSettings,
+    PrayerPreferences,
     AcademicSubjects,
     AcademicResources,
     StudyPlans,
@@ -77,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +146,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(audioFavorites);
         await m.createTable(audioPlaybackHistory);
         await m.createTable(audioPreferences);
+      }
+      if (from < 8) {
+        await m.createTable(prayerPreferences);
+        await m.addColumn(prayerSettings, prayerSettings.adjustmentMinutes);
+        await m.addColumn(prayerSettings, prayerSettings.isManualOverride);
+        // Preserve every existing user-saved prayer time as a manual override.
+        await customStatement(
+          'UPDATE prayer_settings SET is_manual_override = 1',
+        );
       }
     },
     beforeOpen: (OpeningDetails details) async {
@@ -270,6 +282,7 @@ class AppDatabase extends _$AppDatabase {
       'sync_outbox': 'sync_outbox',
       'prayer_logs': 'prayer_logs',
       'prayer_settings': 'prayer_settings',
+      'prayer_preferences': 'prayer_preferences',
       'academic_subjects': 'academic_subjects',
       'academic_resources': 'academic_resources',
       'study_plans': 'study_plans',

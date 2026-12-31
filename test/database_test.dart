@@ -16,11 +16,11 @@ void main() {
     await db.close();
   });
 
-  test('schema v7 initializes all 35 tables empty', () async {
+  test('schema v8 initializes all 36 tables empty', () async {
     final summary = await db.loadSummary();
 
-    expect(summary.schemaVersion, 7);
-    expect(summary.tableCounts.length, 35);
+    expect(summary.schemaVersion, 8);
+    expect(summary.tableCounts.length, 36);
     expect(summary.totalRecords, 0);
     expect(
       summary.tableCounts.keys,
@@ -47,6 +47,7 @@ void main() {
         'sync_outbox',
         'prayer_logs',
         'prayer_settings',
+        'prayer_preferences',
         'academic_subjects',
         'academic_resources',
         'study_plans',

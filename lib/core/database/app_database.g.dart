@@ -16754,6 +16754,33 @@ class $PrayerSettingsTable extends PrayerSettings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _adjustmentMinutesMeta = const VerificationMeta(
+    'adjustmentMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> adjustmentMinutes = GeneratedColumn<int>(
+    'adjustment_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isManualOverrideMeta = const VerificationMeta(
+    'isManualOverride',
+  );
+  @override
+  late final GeneratedColumn<bool> isManualOverride = GeneratedColumn<bool>(
+    'is_manual_override',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_manual_override" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
     'reminderEnabled',
   );
@@ -16790,6 +16817,8 @@ class $PrayerSettingsTable extends PrayerSettings
     syncStatus,
     prayerName,
     scheduledTime,
+    adjustmentMinutes,
+    isManualOverride,
     reminderEnabled,
     reminderOffsetMinutes,
   ];
@@ -16863,6 +16892,24 @@ class $PrayerSettingsTable extends PrayerSettings
     } else if (isInserting) {
       context.missing(_scheduledTimeMeta);
     }
+    if (data.containsKey('adjustment_minutes')) {
+      context.handle(
+        _adjustmentMinutesMeta,
+        adjustmentMinutes.isAcceptableOrUnknown(
+          data['adjustment_minutes']!,
+          _adjustmentMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_manual_override')) {
+      context.handle(
+        _isManualOverrideMeta,
+        isManualOverride.isAcceptableOrUnknown(
+          data['is_manual_override']!,
+          _isManualOverrideMeta,
+        ),
+      );
+    }
     if (data.containsKey('reminder_enabled')) {
       context.handle(
         _reminderEnabledMeta,
@@ -16922,6 +16969,14 @@ class $PrayerSettingsTable extends PrayerSettings
         DriftSqlType.string,
         data['${effectivePrefix}scheduled_time'],
       )!,
+      adjustmentMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_minutes'],
+      )!,
+      isManualOverride: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_manual_override'],
+      )!,
       reminderEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}reminder_enabled'],
@@ -16962,10 +17017,16 @@ class PrayerSettingRow extends DataClass
   /// `fajr`, `dhuhr`, `asr`, `maghrib`, `isha`.
   final String prayerName;
 
-  /// Local 24-hour time string in `HH:mm` format.
+  /// Local 24-hour time string in `HH:mm` format (used for manual overrides).
   final String scheduledTime;
 
-  /// Optional reminder preference (OS notification scheduling added in Phase 5).
+  /// Per-prayer offset in minutes applied to calculated times (-120..+120).
+  final int adjustmentMinutes;
+
+  /// When true, [scheduledTime] overrides offline astronomical calculation.
+  final bool isManualOverride;
+
+  /// Optional reminder preference.
   final bool reminderEnabled;
 
   /// Minutes before scheduled time to remind (0 = at prayer time).
@@ -16979,6 +17040,8 @@ class PrayerSettingRow extends DataClass
     required this.syncStatus,
     required this.prayerName,
     required this.scheduledTime,
+    required this.adjustmentMinutes,
+    required this.isManualOverride,
     required this.reminderEnabled,
     required this.reminderOffsetMinutes,
   });
@@ -16997,6 +17060,8 @@ class PrayerSettingRow extends DataClass
     map['sync_status'] = Variable<String>(syncStatus);
     map['prayer_name'] = Variable<String>(prayerName);
     map['scheduled_time'] = Variable<String>(scheduledTime);
+    map['adjustment_minutes'] = Variable<int>(adjustmentMinutes);
+    map['is_manual_override'] = Variable<bool>(isManualOverride);
     map['reminder_enabled'] = Variable<bool>(reminderEnabled);
     map['reminder_offset_minutes'] = Variable<int>(reminderOffsetMinutes);
     return map;
@@ -17016,6 +17081,8 @@ class PrayerSettingRow extends DataClass
       syncStatus: Value(syncStatus),
       prayerName: Value(prayerName),
       scheduledTime: Value(scheduledTime),
+      adjustmentMinutes: Value(adjustmentMinutes),
+      isManualOverride: Value(isManualOverride),
       reminderEnabled: Value(reminderEnabled),
       reminderOffsetMinutes: Value(reminderOffsetMinutes),
     );
@@ -17035,6 +17102,8 @@ class PrayerSettingRow extends DataClass
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       prayerName: serializer.fromJson<String>(json['prayerName']),
       scheduledTime: serializer.fromJson<String>(json['scheduledTime']),
+      adjustmentMinutes: serializer.fromJson<int>(json['adjustmentMinutes']),
+      isManualOverride: serializer.fromJson<bool>(json['isManualOverride']),
       reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
       reminderOffsetMinutes: serializer.fromJson<int>(
         json['reminderOffsetMinutes'],
@@ -17053,6 +17122,8 @@ class PrayerSettingRow extends DataClass
       'syncStatus': serializer.toJson<String>(syncStatus),
       'prayerName': serializer.toJson<String>(prayerName),
       'scheduledTime': serializer.toJson<String>(scheduledTime),
+      'adjustmentMinutes': serializer.toJson<int>(adjustmentMinutes),
+      'isManualOverride': serializer.toJson<bool>(isManualOverride),
       'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
       'reminderOffsetMinutes': serializer.toJson<int>(reminderOffsetMinutes),
     };
@@ -17067,6 +17138,8 @@ class PrayerSettingRow extends DataClass
     String? syncStatus,
     String? prayerName,
     String? scheduledTime,
+    int? adjustmentMinutes,
+    bool? isManualOverride,
     bool? reminderEnabled,
     int? reminderOffsetMinutes,
   }) => PrayerSettingRow(
@@ -17078,6 +17151,8 @@ class PrayerSettingRow extends DataClass
     syncStatus: syncStatus ?? this.syncStatus,
     prayerName: prayerName ?? this.prayerName,
     scheduledTime: scheduledTime ?? this.scheduledTime,
+    adjustmentMinutes: adjustmentMinutes ?? this.adjustmentMinutes,
+    isManualOverride: isManualOverride ?? this.isManualOverride,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     reminderOffsetMinutes: reminderOffsetMinutes ?? this.reminderOffsetMinutes,
   );
@@ -17097,6 +17172,12 @@ class PrayerSettingRow extends DataClass
       scheduledTime: data.scheduledTime.present
           ? data.scheduledTime.value
           : this.scheduledTime,
+      adjustmentMinutes: data.adjustmentMinutes.present
+          ? data.adjustmentMinutes.value
+          : this.adjustmentMinutes,
+      isManualOverride: data.isManualOverride.present
+          ? data.isManualOverride.value
+          : this.isManualOverride,
       reminderEnabled: data.reminderEnabled.present
           ? data.reminderEnabled.value
           : this.reminderEnabled,
@@ -17117,6 +17198,8 @@ class PrayerSettingRow extends DataClass
           ..write('syncStatus: $syncStatus, ')
           ..write('prayerName: $prayerName, ')
           ..write('scheduledTime: $scheduledTime, ')
+          ..write('adjustmentMinutes: $adjustmentMinutes, ')
+          ..write('isManualOverride: $isManualOverride, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderOffsetMinutes: $reminderOffsetMinutes')
           ..write(')'))
@@ -17133,6 +17216,8 @@ class PrayerSettingRow extends DataClass
     syncStatus,
     prayerName,
     scheduledTime,
+    adjustmentMinutes,
+    isManualOverride,
     reminderEnabled,
     reminderOffsetMinutes,
   );
@@ -17148,6 +17233,8 @@ class PrayerSettingRow extends DataClass
           other.syncStatus == this.syncStatus &&
           other.prayerName == this.prayerName &&
           other.scheduledTime == this.scheduledTime &&
+          other.adjustmentMinutes == this.adjustmentMinutes &&
+          other.isManualOverride == this.isManualOverride &&
           other.reminderEnabled == this.reminderEnabled &&
           other.reminderOffsetMinutes == this.reminderOffsetMinutes);
 }
@@ -17161,6 +17248,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
   final Value<String> syncStatus;
   final Value<String> prayerName;
   final Value<String> scheduledTime;
+  final Value<int> adjustmentMinutes;
+  final Value<bool> isManualOverride;
   final Value<bool> reminderEnabled;
   final Value<int> reminderOffsetMinutes;
   final Value<int> rowid;
@@ -17173,6 +17262,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
     this.syncStatus = const Value.absent(),
     this.prayerName = const Value.absent(),
     this.scheduledTime = const Value.absent(),
+    this.adjustmentMinutes = const Value.absent(),
+    this.isManualOverride = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.reminderOffsetMinutes = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -17186,6 +17277,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
     this.syncStatus = const Value.absent(),
     required String prayerName,
     required String scheduledTime,
+    this.adjustmentMinutes = const Value.absent(),
+    this.isManualOverride = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.reminderOffsetMinutes = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -17203,6 +17296,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
     Expression<String>? syncStatus,
     Expression<String>? prayerName,
     Expression<String>? scheduledTime,
+    Expression<int>? adjustmentMinutes,
+    Expression<bool>? isManualOverride,
     Expression<bool>? reminderEnabled,
     Expression<int>? reminderOffsetMinutes,
     Expression<int>? rowid,
@@ -17216,6 +17311,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
       if (syncStatus != null) 'sync_status': syncStatus,
       if (prayerName != null) 'prayer_name': prayerName,
       if (scheduledTime != null) 'scheduled_time': scheduledTime,
+      if (adjustmentMinutes != null) 'adjustment_minutes': adjustmentMinutes,
+      if (isManualOverride != null) 'is_manual_override': isManualOverride,
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
       if (reminderOffsetMinutes != null)
         'reminder_offset_minutes': reminderOffsetMinutes,
@@ -17232,6 +17329,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
     Value<String>? syncStatus,
     Value<String>? prayerName,
     Value<String>? scheduledTime,
+    Value<int>? adjustmentMinutes,
+    Value<bool>? isManualOverride,
     Value<bool>? reminderEnabled,
     Value<int>? reminderOffsetMinutes,
     Value<int>? rowid,
@@ -17245,6 +17344,8 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
       syncStatus: syncStatus ?? this.syncStatus,
       prayerName: prayerName ?? this.prayerName,
       scheduledTime: scheduledTime ?? this.scheduledTime,
+      adjustmentMinutes: adjustmentMinutes ?? this.adjustmentMinutes,
+      isManualOverride: isManualOverride ?? this.isManualOverride,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderOffsetMinutes:
           reminderOffsetMinutes ?? this.reminderOffsetMinutes,
@@ -17279,6 +17380,12 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
     if (scheduledTime.present) {
       map['scheduled_time'] = Variable<String>(scheduledTime.value);
     }
+    if (adjustmentMinutes.present) {
+      map['adjustment_minutes'] = Variable<int>(adjustmentMinutes.value);
+    }
+    if (isManualOverride.present) {
+      map['is_manual_override'] = Variable<bool>(isManualOverride.value);
+    }
     if (reminderEnabled.present) {
       map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
     }
@@ -17304,8 +17411,688 @@ class PrayerSettingsCompanion extends UpdateCompanion<PrayerSettingRow> {
           ..write('syncStatus: $syncStatus, ')
           ..write('prayerName: $prayerName, ')
           ..write('scheduledTime: $scheduledTime, ')
+          ..write('adjustmentMinutes: $adjustmentMinutes, ')
+          ..write('isManualOverride: $isManualOverride, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderOffsetMinutes: $reminderOffsetMinutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PrayerPreferencesTable extends PrayerPreferences
+    with TableInfo<$PrayerPreferencesTable, PrayerPreferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrayerPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local_only'),
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _locationLabelMeta = const VerificationMeta(
+    'locationLabel',
+  );
+  @override
+  late final GeneratedColumn<String> locationLabel = GeneratedColumn<String>(
+    'location_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fajrAngleMeta = const VerificationMeta(
+    'fajrAngle',
+  );
+  @override
+  late final GeneratedColumn<double> fajrAngle = GeneratedColumn<double>(
+    'fajr_angle',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(18.0),
+  );
+  static const VerificationMeta _ishaAngleMeta = const VerificationMeta(
+    'ishaAngle',
+  );
+  @override
+  late final GeneratedColumn<double> ishaAngle = GeneratedColumn<double>(
+    'isha_angle',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(17.0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    latitude,
+    longitude,
+    locationLabel,
+    fajrAngle,
+    ishaAngle,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prayer_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrayerPreferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
+    if (data.containsKey('location_label')) {
+      context.handle(
+        _locationLabelMeta,
+        locationLabel.isAcceptableOrUnknown(
+          data['location_label']!,
+          _locationLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fajr_angle')) {
+      context.handle(
+        _fajrAngleMeta,
+        fajrAngle.isAcceptableOrUnknown(data['fajr_angle']!, _fajrAngleMeta),
+      );
+    }
+    if (data.containsKey('isha_angle')) {
+      context.handle(
+        _ishaAngleMeta,
+        ishaAngle.isAcceptableOrUnknown(data['isha_angle']!, _ishaAngleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrayerPreferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrayerPreferenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
+      locationLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location_label'],
+      ),
+      fajrAngle: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fajr_angle'],
+      )!,
+      ishaAngle: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}isha_angle'],
+      )!,
+    );
+  }
+
+  @override
+  $PrayerPreferencesTable createAlias(String alias) {
+    return $PrayerPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class PrayerPreferenceRow extends DataClass
+    implements Insertable<PrayerPreferenceRow> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Reserved for future multi-user support; null in single-user local v1.
+  final String? ownerId;
+
+  /// Creation timestamp (UTC).
+  final DateTime createdAt;
+
+  /// Last modification timestamp (UTC).
+  final DateTime updatedAt;
+
+  /// Soft-delete tombstone (UTC); null while active.
+  final DateTime? deletedAt;
+
+  /// Future sync state: `local_only`, `pending_sync`, `synced`, `conflict`.
+  final String syncStatus;
+  final double? latitude;
+  final double? longitude;
+  final String? locationLabel;
+
+  /// Twilight angles in degrees (defaults: Fajr 18° / Isha 17°).
+  final double fajrAngle;
+  final double ishaAngle;
+  const PrayerPreferenceRow({
+    required this.id,
+    this.ownerId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncStatus,
+    this.latitude,
+    this.longitude,
+    this.locationLabel,
+    required this.fajrAngle,
+    required this.ishaAngle,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
+    if (!nullToAbsent || locationLabel != null) {
+      map['location_label'] = Variable<String>(locationLabel);
+    }
+    map['fajr_angle'] = Variable<double>(fajrAngle);
+    map['isha_angle'] = Variable<double>(ishaAngle);
+    return map;
+  }
+
+  PrayerPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return PrayerPreferencesCompanion(
+      id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
+      locationLabel: locationLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationLabel),
+      fajrAngle: Value(fajrAngle),
+      ishaAngle: Value(ishaAngle),
+    );
+  }
+
+  factory PrayerPreferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrayerPreferenceRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
+      locationLabel: serializer.fromJson<String?>(json['locationLabel']),
+      fajrAngle: serializer.fromJson<double>(json['fajrAngle']),
+      ishaAngle: serializer.fromJson<double>(json['ishaAngle']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
+      'locationLabel': serializer.toJson<String?>(locationLabel),
+      'fajrAngle': serializer.toJson<double>(fajrAngle),
+      'ishaAngle': serializer.toJson<double>(ishaAngle),
+    };
+  }
+
+  PrayerPreferenceRow copyWith({
+    String? id,
+    Value<String?> ownerId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? syncStatus,
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
+    Value<String?> locationLabel = const Value.absent(),
+    double? fajrAngle,
+    double? ishaAngle,
+  }) => PrayerPreferenceRow(
+    id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
+    locationLabel: locationLabel.present
+        ? locationLabel.value
+        : this.locationLabel,
+    fajrAngle: fajrAngle ?? this.fajrAngle,
+    ishaAngle: ishaAngle ?? this.ishaAngle,
+  );
+  PrayerPreferenceRow copyWithCompanion(PrayerPreferencesCompanion data) {
+    return PrayerPreferenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      locationLabel: data.locationLabel.present
+          ? data.locationLabel.value
+          : this.locationLabel,
+      fajrAngle: data.fajrAngle.present ? data.fajrAngle.value : this.fajrAngle,
+      ishaAngle: data.ishaAngle.present ? data.ishaAngle.value : this.ishaAngle,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerPreferenceRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationLabel: $locationLabel, ')
+          ..write('fajrAngle: $fajrAngle, ')
+          ..write('ishaAngle: $ishaAngle')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    latitude,
+    longitude,
+    locationLabel,
+    fajrAngle,
+    ishaAngle,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrayerPreferenceRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.locationLabel == this.locationLabel &&
+          other.fajrAngle == this.fajrAngle &&
+          other.ishaAngle == this.ishaAngle);
+}
+
+class PrayerPreferencesCompanion extends UpdateCompanion<PrayerPreferenceRow> {
+  final Value<String> id;
+  final Value<String?> ownerId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
+  final Value<String?> locationLabel;
+  final Value<double> fajrAngle;
+  final Value<double> ishaAngle;
+  final Value<int> rowid;
+  const PrayerPreferencesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationLabel = const Value.absent(),
+    this.fajrAngle = const Value.absent(),
+    this.ishaAngle = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrayerPreferencesCompanion.insert({
+    required String id,
+    this.ownerId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.locationLabel = const Value.absent(),
+    this.fajrAngle = const Value.absent(),
+    this.ishaAngle = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PrayerPreferenceRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<String>? locationLabel,
+    Expression<double>? fajrAngle,
+    Expression<double>? ishaAngle,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (locationLabel != null) 'location_label': locationLabel,
+      if (fajrAngle != null) 'fajr_angle': fajrAngle,
+      if (ishaAngle != null) 'isha_angle': ishaAngle,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrayerPreferencesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? ownerId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? syncStatus,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
+    Value<String?>? locationLabel,
+    Value<double>? fajrAngle,
+    Value<double>? ishaAngle,
+    Value<int>? rowid,
+  }) {
+    return PrayerPreferencesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      locationLabel: locationLabel ?? this.locationLabel,
+      fajrAngle: fajrAngle ?? this.fajrAngle,
+      ishaAngle: ishaAngle ?? this.ishaAngle,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (locationLabel.present) {
+      map['location_label'] = Variable<String>(locationLabel.value);
+    }
+    if (fajrAngle.present) {
+      map['fajr_angle'] = Variable<double>(fajrAngle.value);
+    }
+    if (ishaAngle.present) {
+      map['isha_angle'] = Variable<double>(ishaAngle.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerPreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('locationLabel: $locationLabel, ')
+          ..write('fajrAngle: $fajrAngle, ')
+          ..write('ishaAngle: $ishaAngle, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -26409,6 +27196,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $PrayerLogsTable prayerLogs = $PrayerLogsTable(this);
   late final $PrayerSettingsTable prayerSettings = $PrayerSettingsTable(this);
+  late final $PrayerPreferencesTable prayerPreferences =
+      $PrayerPreferencesTable(this);
   late final $AcademicSubjectsTable academicSubjects = $AcademicSubjectsTable(
     this,
   );
@@ -26639,6 +27428,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_prayer_settings_name',
     'CREATE UNIQUE INDEX idx_prayer_settings_name ON prayer_settings (prayer_name)',
   );
+  late final Index idxPrayerPreferencesDeletedAt = Index(
+    'idx_prayer_preferences_deleted_at',
+    'CREATE INDEX idx_prayer_preferences_deleted_at ON prayer_preferences (deleted_at)',
+  );
   late final Index idxAcademicSubjectsDeletedAt = Index(
     'idx_academic_subjects_deleted_at',
     'CREATE INDEX idx_academic_subjects_deleted_at ON academic_subjects (deleted_at)',
@@ -26766,6 +27559,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncOutbox,
     prayerLogs,
     prayerSettings,
+    prayerPreferences,
     academicSubjects,
     academicResources,
     studyPlans,
@@ -26831,6 +27625,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPrayerLogsDate,
     idxPrayerLogsDeletedAt,
     idxPrayerSettingsName,
+    idxPrayerPreferencesDeletedAt,
     idxAcademicSubjectsDeletedAt,
     idxAcademicResourcesSubjectId,
     idxAcademicResourcesDeletedAt,
@@ -38721,6 +39516,8 @@ typedef $$PrayerSettingsTableCreateCompanionBuilder =
       Value<String> syncStatus,
       required String prayerName,
       required String scheduledTime,
+      Value<int> adjustmentMinutes,
+      Value<bool> isManualOverride,
       Value<bool> reminderEnabled,
       Value<int> reminderOffsetMinutes,
       Value<int> rowid,
@@ -38735,6 +39532,8 @@ typedef $$PrayerSettingsTableUpdateCompanionBuilder =
       Value<String> syncStatus,
       Value<String> prayerName,
       Value<String> scheduledTime,
+      Value<int> adjustmentMinutes,
+      Value<bool> isManualOverride,
       Value<bool> reminderEnabled,
       Value<int> reminderOffsetMinutes,
       Value<int> rowid,
@@ -38786,6 +39585,16 @@ class $$PrayerSettingsTableFilterComposer
 
   ColumnFilters<String> get scheduledTime => $composableBuilder(
     column: $table.scheduledTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get adjustmentMinutes => $composableBuilder(
+    column: $table.adjustmentMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isManualOverride => $composableBuilder(
+    column: $table.isManualOverride,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -38849,6 +39658,16 @@ class $$PrayerSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get adjustmentMinutes => $composableBuilder(
+    column: $table.adjustmentMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isManualOverride => $composableBuilder(
+    column: $table.isManualOverride,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
     column: $table.reminderEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -38896,6 +39715,16 @@ class $$PrayerSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get scheduledTime => $composableBuilder(
     column: $table.scheduledTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get adjustmentMinutes => $composableBuilder(
+    column: $table.adjustmentMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isManualOverride => $composableBuilder(
+    column: $table.isManualOverride,
     builder: (column) => column,
   );
 
@@ -38955,6 +39784,8 @@ class $$PrayerSettingsTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<String> prayerName = const Value.absent(),
                 Value<String> scheduledTime = const Value.absent(),
+                Value<int> adjustmentMinutes = const Value.absent(),
+                Value<bool> isManualOverride = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<int> reminderOffsetMinutes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -38967,6 +39798,8 @@ class $$PrayerSettingsTableTableManager
                 syncStatus: syncStatus,
                 prayerName: prayerName,
                 scheduledTime: scheduledTime,
+                adjustmentMinutes: adjustmentMinutes,
+                isManualOverride: isManualOverride,
                 reminderEnabled: reminderEnabled,
                 reminderOffsetMinutes: reminderOffsetMinutes,
                 rowid: rowid,
@@ -38981,6 +39814,8 @@ class $$PrayerSettingsTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 required String prayerName,
                 required String scheduledTime,
+                Value<int> adjustmentMinutes = const Value.absent(),
+                Value<bool> isManualOverride = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<int> reminderOffsetMinutes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -38993,6 +39828,8 @@ class $$PrayerSettingsTableTableManager
                 syncStatus: syncStatus,
                 prayerName: prayerName,
                 scheduledTime: scheduledTime,
+                adjustmentMinutes: adjustmentMinutes,
+                isManualOverride: isManualOverride,
                 reminderEnabled: reminderEnabled,
                 reminderOffsetMinutes: reminderOffsetMinutes,
                 rowid: rowid,
@@ -39029,6 +39866,348 @@ typedef $$PrayerSettingsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $PrayerSettingsTable, PrayerSettingRow>,
       ),
       PrayerSettingRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PrayerPreferencesTableCreateCompanionBuilder =
+    PrayerPreferencesCompanion Function({
+      required String id,
+      Value<String?> ownerId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<double?> latitude,
+      Value<double?> longitude,
+      Value<String?> locationLabel,
+      Value<double> fajrAngle,
+      Value<double> ishaAngle,
+      Value<int> rowid,
+    });
+typedef $$PrayerPreferencesTableUpdateCompanionBuilder =
+    PrayerPreferencesCompanion Function({
+      Value<String> id,
+      Value<String?> ownerId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<double?> latitude,
+      Value<double?> longitude,
+      Value<String?> locationLabel,
+      Value<double> fajrAngle,
+      Value<double> ishaAngle,
+      Value<int> rowid,
+    });
+
+class $$PrayerPreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $PrayerPreferencesTable> {
+  $$PrayerPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get locationLabel => $composableBuilder(
+    column: $table.locationLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fajrAngle => $composableBuilder(
+    column: $table.fajrAngle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ishaAngle => $composableBuilder(
+    column: $table.ishaAngle,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrayerPreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrayerPreferencesTable> {
+  $$PrayerPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get locationLabel => $composableBuilder(
+    column: $table.locationLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fajrAngle => $composableBuilder(
+    column: $table.fajrAngle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ishaAngle => $composableBuilder(
+    column: $table.ishaAngle,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrayerPreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrayerPreferencesTable> {
+  $$PrayerPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get locationLabel => $composableBuilder(
+    column: $table.locationLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get fajrAngle =>
+      $composableBuilder(column: $table.fajrAngle, builder: (column) => column);
+
+  GeneratedColumn<double> get ishaAngle =>
+      $composableBuilder(column: $table.ishaAngle, builder: (column) => column);
+}
+
+class $$PrayerPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrayerPreferencesTable,
+          PrayerPreferenceRow,
+          $$PrayerPreferencesTableFilterComposer,
+          $$PrayerPreferencesTableOrderingComposer,
+          $$PrayerPreferencesTableAnnotationComposer,
+          $$PrayerPreferencesTableCreateCompanionBuilder,
+          $$PrayerPreferencesTableUpdateCompanionBuilder,
+          (
+            PrayerPreferenceRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PrayerPreferencesTable,
+              PrayerPreferenceRow
+            >,
+          ),
+          PrayerPreferenceRow,
+          PrefetchHooks Function()
+        > {
+  $$PrayerPreferencesTableTableManager(
+    _$AppDatabase db,
+    $PrayerPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrayerPreferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrayerPreferencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrayerPreferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<String?> locationLabel = const Value.absent(),
+                Value<double> fajrAngle = const Value.absent(),
+                Value<double> ishaAngle = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerPreferencesCompanion(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                latitude: latitude,
+                longitude: longitude,
+                locationLabel: locationLabel,
+                fajrAngle: fajrAngle,
+                ishaAngle: ishaAngle,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> ownerId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
+                Value<String?> locationLabel = const Value.absent(),
+                Value<double> fajrAngle = const Value.absent(),
+                Value<double> ishaAngle = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerPreferencesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                latitude: latitude,
+                longitude: longitude,
+                locationLabel: locationLabel,
+                fajrAngle: fajrAngle,
+                ishaAngle: ishaAngle,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrayerPreferencesTable, PrayerPreferenceRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PrayerPreferencesTable,
+                    PrayerPreferenceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrayerPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrayerPreferencesTable,
+      PrayerPreferenceRow,
+      $$PrayerPreferencesTableFilterComposer,
+      $$PrayerPreferencesTableOrderingComposer,
+      $$PrayerPreferencesTableAnnotationComposer,
+      $$PrayerPreferencesTableCreateCompanionBuilder,
+      $$PrayerPreferencesTableUpdateCompanionBuilder,
+      (
+        PrayerPreferenceRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PrayerPreferencesTable,
+          PrayerPreferenceRow
+        >,
+      ),
+      PrayerPreferenceRow,
       PrefetchHooks Function()
     >;
 typedef $$AcademicSubjectsTableCreateCompanionBuilder =
@@ -44387,6 +45566,8 @@ class $AppDatabaseManager {
       $$PrayerLogsTableTableManager(_db, _db.prayerLogs);
   $$PrayerSettingsTableTableManager get prayerSettings =>
       $$PrayerSettingsTableTableManager(_db, _db.prayerSettings);
+  $$PrayerPreferencesTableTableManager get prayerPreferences =>
+      $$PrayerPreferencesTableTableManager(_db, _db.prayerPreferences);
   $$AcademicSubjectsTableTableManager get academicSubjects =>
       $$AcademicSubjectsTableTableManager(_db, _db.academicSubjects);
   $$AcademicResourcesTableTableManager get academicResources =>

@@ -50,11 +50,11 @@ void main() {
     expect(find.text("Today's prayers"), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.textContaining('Schema version 7'),
+      find.textContaining('Schema version 8'),
       250,
       scrollable: listScrollable,
     );
-    expect(find.textContaining('Schema version 7'), findsOneWidget);
+    expect(find.textContaining('Schema version 8'), findsOneWidget);
 
     // Navigate to Study Center (Phase 1 live module).
     await tester.tap(find.text('Study Center'));

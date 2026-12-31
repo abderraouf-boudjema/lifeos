@@ -2,17 +2,16 @@ import 'package:flutter/foundation.dart';
 
 /// The five daily Islamic prayers in chronological order.
 enum PrayerName {
-  fajr('fajr', 'Fajr', '05:15'),
-  dhuhr('dhuhr', 'Dhuhr', '12:45'),
-  asr('asr', 'Asr', '15:45'),
-  maghrib('maghrib', 'Maghrib', '18:00'),
-  isha('isha', 'Isha', '19:30');
+  fajr('fajr', 'Fajr'),
+  dhuhr('dhuhr', 'Dhuhr'),
+  asr('asr', 'Asr'),
+  maghrib('maghrib', 'Maghrib'),
+  isha('isha', 'Isha');
 
-  const PrayerName(this.dbValue, this.label, this.defaultLocalTime);
+  const PrayerName(this.dbValue, this.label);
 
   final String dbValue;
   final String label;
-  final String defaultLocalTime;
 
   static PrayerName fromDbValue(String value) {
     return PrayerName.values.firstWhere(
@@ -63,6 +62,31 @@ class PrayerLogEntry {
 }
 
 @immutable
+class PrayerLocationPreferences {
+  const PrayerLocationPreferences({
+    this.latitude,
+    this.longitude,
+    this.locationLabel,
+    this.fajrAngle = 18.0,
+    this.ishaAngle = 17.0,
+  });
+
+  final double? latitude;
+  final double? longitude;
+  final String? locationLabel;
+  final double fajrAngle;
+  final double ishaAngle;
+
+  bool get hasLocation =>
+      latitude != null &&
+      longitude != null &&
+      latitude! >= -90 &&
+      latitude! <= 90 &&
+      longitude! >= -180 &&
+      longitude! <= 180;
+}
+
+@immutable
 class PrayerTimeSetting {
   const PrayerTimeSetting({
     required this.id,
@@ -70,18 +94,46 @@ class PrayerTimeSetting {
     required this.scheduledTime,
     required this.reminderEnabled,
     required this.reminderOffsetMinutes,
+    this.adjustmentMinutes = 0,
+    this.isManualOverride = false,
   });
 
   final String id;
   final PrayerName prayerName;
 
-  /// Local 24-hour time string (`HH:mm`).
+  /// Local 24-hour time string (`HH:mm`). Used directly when [isManualOverride] is true.
   final String scheduledTime;
   final bool reminderEnabled;
   final int reminderOffsetMinutes;
+
+  /// Per-prayer minute adjustment added to offline calculated time.
+  final int adjustmentMinutes;
+
+  /// True when the user explicitly overrode the calculated time (or migrated from pre-v8).
+  final bool isManualOverride;
 }
 
-/// Calm status breakdown for a weekly or monthly window (no punitive streaks).
+/// Effective prayer time resolved from manual override or offline calculation.
+@immutable
+class ResolvedPrayerTime {
+  const ResolvedPrayerTime({
+    required this.prayerName,
+    required this.formattedTime,
+    required this.localDateTime,
+    required this.isManualOverride,
+    required this.isCalculated,
+    required this.adjustmentMinutes,
+  });
+
+  final PrayerName prayerName;
+  final String formattedTime;
+  final DateTime? localDateTime;
+  final bool isManualOverride;
+  final bool isCalculated;
+  final int adjustmentMinutes;
+}
+
+/// Status breakdown for a weekly or monthly window (no punitive streaks).
 @immutable
 class PrayerPeriodStats {
   const PrayerPeriodStats({

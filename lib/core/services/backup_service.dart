@@ -64,6 +64,7 @@ class BackupService {
     'sync_outbox',
     'prayer_logs',
     'prayer_settings',
+    'prayer_preferences',
     'academic_subjects',
     'academic_resources',
     'study_plans',

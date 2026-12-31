@@ -104,10 +104,7 @@ class _DailyPrayerTab extends ConsumerWidget {
     final surfaces = LifeOsSurfaceColors.of(context);
     final dateKey = formatDateKey(selectedDate);
     final logsAsync = ref.watch(prayerLogsForDateProvider(dateKey));
-    final settings = ref.watch(prayerSettingsProvider).value ?? const [];
-    final timeByPrayer = <PrayerName, String>{
-      for (final s in settings) s.prayerName: s.scheduledTime,
-    };
+    final resolvedTimes = ref.watch(resolvedPrayerTimesProvider(selectedDate));
     final recentAsync = ref.watch(prayerRecentLogsProvider);
 
     return ListView(
@@ -185,7 +182,7 @@ class _DailyPrayerTab extends ConsumerWidget {
                         final prayer = PrayerName.values[i];
                         final entry = logByPrayer[prayer];
                         final scheduled =
-                            timeByPrayer[prayer] ?? prayer.defaultLocalTime;
+                            resolvedTimes[prayer]?.formattedTime ?? '--:--';
                         final status = entry?.status;
                         final label = status == null
                             ? 'Log'
@@ -458,6 +455,10 @@ class _PrayerTimesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(prayerSettingsProvider);
+    final prefsAsync = ref.watch(prayerLocationPreferencesProvider);
+    final prefs = prefsAsync.value ?? const PrayerLocationPreferences();
+    final today = dateOnly(ref.watch(clockProvider).nowUtc().toLocal());
+    final resolved = ref.watch(resolvedPrayerTimesProvider(today));
     final surfaces = LifeOsSurfaceColors.of(context);
 
     return ListView(
@@ -488,52 +489,68 @@ class _PrayerTimesTab extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: LifeOsTokens.spaceMd),
+        _LocationCalculationCard(prefs: prefs),
+        const SizedBox(height: LifeOsTokens.spaceMd),
         settingsAsync.when(
           data: (settings) => Column(
             children: [
               for (int i = 0; i < settings.length; i++) ...[
                 if (i > 0) const SizedBox(height: LifeOsTokens.spaceSm),
-                ElevatedCard(
-                  borderRadius:
-                      LifeOsTokens.borderRadius(LifeOsTokens.radiusMd),
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: LifeOsTokens.spaceMd,
-                    vertical: LifeOsTokens.spaceMdSm,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        LifeOsIcons.pending,
-                        size: 16,
-                        color: LifeOsTokens.accentPrayer,
+                Builder(
+                  builder: (context) {
+                    final s = settings[i];
+                    final r = resolved[s.prayerName];
+                    final timeText = r?.formattedTime ?? '--:--';
+                    final sourceLabel = r?.isManualOverride == true
+                        ? 'Manual override'
+                        : (r?.isCalculated == true
+                              ? (s.adjustmentMinutes == 0
+                                    ? 'Calculated'
+                                    : 'Calculated (${s.adjustmentMinutes > 0 ? '+' : ''}${s.adjustmentMinutes} min)')
+                              : 'Set location above');
+                    return ElevatedCard(
+                      borderRadius:
+                          LifeOsTokens.borderRadius(LifeOsTokens.radiusMd),
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: LifeOsTokens.spaceMd,
+                        vertical: LifeOsTokens.spaceMdSm,
                       ),
-                      const SizedBox(width: LifeOsTokens.spaceMdSm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              settings[i].prayerName.label,
-                              style: Theme.of(context).textTheme.titleSmall,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            LifeOsIcons.pending,
+                            size: 16,
+                            color: LifeOsTokens.accentPrayer,
+                          ),
+                          const SizedBox(width: LifeOsTokens.spaceMdSm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.prayerName.label,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                Text(
+                                  '$timeText · $sourceLabel'
+                                  '${s.reminderEnabled ? ' · Reminder ${s.reminderOffsetMinutes} min before' : ' · No reminder'}',
+                                  style: LifeOsTokens.caption(
+                                    color: surfaces.textMuted,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${settings[i].scheduledTime}'
-                              '${settings[i].reminderEnabled ? ' · Reminder ${settings[i].reminderOffsetMinutes} min before' : ' · No reminder'}',
-                              style: LifeOsTokens.caption(
-                                color: surfaces.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          SecondaryButton(
+                            height: 36,
+                            onPressed: () =>
+                                _showPrayerTimeDialog(context, s, r),
+                            child: const Text('Configure'),
+                          ),
+                        ],
                       ),
-                      SecondaryButton(
-                        height: 36,
-                        onPressed: () =>
-                            _showPrayerTimeDialog(context, settings[i]),
-                        child: const Text('Configure'),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ],
             ],
@@ -542,6 +559,192 @@ class _PrayerTimesTab extends ConsumerWidget {
           error: (e, _) => Text('Unable to load prayer times: $e'),
         ),
       ],
+    );
+  }
+}
+
+class _LocationCalculationCard extends ConsumerStatefulWidget {
+  const _LocationCalculationCard({required this.prefs});
+
+  final PrayerLocationPreferences prefs;
+
+  @override
+  ConsumerState<_LocationCalculationCard> createState() =>
+      _LocationCalculationCardState();
+}
+
+class _LocationCalculationCardState
+    extends ConsumerState<_LocationCalculationCard> {
+  late final TextEditingController _labelCtrl;
+  late final TextEditingController _latCtrl;
+  late final TextEditingController _lonCtrl;
+  late final TextEditingController _fajrCtrl;
+  late final TextEditingController _ishaCtrl;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _labelCtrl = TextEditingController(text: widget.prefs.locationLabel ?? '');
+    _latCtrl = TextEditingController(
+      text: widget.prefs.latitude?.toString() ?? '',
+    );
+    _lonCtrl = TextEditingController(
+      text: widget.prefs.longitude?.toString() ?? '',
+    );
+    _fajrCtrl = TextEditingController(
+      text: widget.prefs.fajrAngle.toStringAsFixed(1),
+    );
+    _ishaCtrl = TextEditingController(
+      text: widget.prefs.ishaAngle.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _LocationCalculationCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.prefs.latitude != widget.prefs.latitude &&
+        _latCtrl.text.isEmpty) {
+      _latCtrl.text = widget.prefs.latitude?.toString() ?? '';
+    }
+    if (oldWidget.prefs.longitude != widget.prefs.longitude &&
+        _lonCtrl.text.isEmpty) {
+      _lonCtrl.text = widget.prefs.longitude?.toString() ?? '';
+    }
+    if (oldWidget.prefs.locationLabel != widget.prefs.locationLabel &&
+        _labelCtrl.text.isEmpty) {
+      _labelCtrl.text = widget.prefs.locationLabel ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _labelCtrl.dispose();
+    _latCtrl.dispose();
+    _lonCtrl.dispose();
+    _fajrCtrl.dispose();
+    _ishaCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final lat = double.tryParse(_latCtrl.text.trim());
+    final lon = double.tryParse(_lonCtrl.text.trim());
+    final fajr = double.tryParse(_fajrCtrl.text.trim()) ?? 18.0;
+    final isha = double.tryParse(_ishaCtrl.text.trim()) ?? 17.0;
+
+    if (lat == null || lat < -90 || lat > 90) {
+      setState(() => _error = 'Latitude must be between -90 and 90.');
+      return;
+    }
+    if (lon == null || lon < -180 || lon > 180) {
+      setState(() => _error = 'Longitude must be between -180 and 180.');
+      return;
+    }
+    if (fajr < 10 || fajr > 25 || isha < 10 || isha > 25) {
+      setState(() => _error = 'Angles must be between 10 and 25 degrees.');
+      return;
+    }
+
+    setState(() => _error = null);
+    await ref.read(prayerRepositoryProvider).saveLocationPreferences(
+          id: ref.read(idGeneratorProvider).nextId(),
+          preferences: PrayerLocationPreferences(
+            latitude: lat,
+            longitude: lon,
+            locationLabel: _labelCtrl.text.trim(),
+            fajrAngle: fajr,
+            ishaAngle: isha,
+          ),
+          now: ref.read(clockProvider).nowUtc(),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = LifeOsSurfaceColors.of(context);
+    return DashboardCard(
+      title: 'Location & calculation',
+      subtitle: widget.prefs.hasLocation
+          ? 'Offline calculation active (Fajr ${widget.prefs.fajrAngle}° / Isha ${widget.prefs.ishaAngle}°)'
+          : 'Enter latitude and longitude to calculate times offline',
+      icon: LifeOsIcons.location,
+      iconColor: LifeOsTokens.accentPrayer,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _labelCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Location label (optional)',
+            ),
+          ),
+          const SizedBox(height: LifeOsTokens.spaceSm),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _latCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: true,
+                  ),
+                  decoration: const InputDecoration(labelText: 'Latitude'),
+                ),
+              ),
+              const SizedBox(width: LifeOsTokens.spaceSm),
+              Expanded(
+                child: TextField(
+                  controller: _lonCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: true,
+                  ),
+                  decoration: const InputDecoration(labelText: 'Longitude'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LifeOsTokens.spaceSm),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _fajrCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration:
+                      const InputDecoration(labelText: 'Fajr angle (°)'),
+                ),
+              ),
+              const SizedBox(width: LifeOsTokens.spaceSm),
+              Expanded(
+                child: TextField(
+                  controller: _ishaCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration:
+                      const InputDecoration(labelText: 'Isha angle (°)'),
+                ),
+              ),
+            ],
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: LifeOsTokens.spaceSm),
+            Text(_error!, style: LifeOsTokens.bodySmall(color: surfaces.error)),
+          ],
+          const SizedBox(height: LifeOsTokens.spaceMd),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: PrimaryButton(
+              color: LifeOsTokens.accentPrayer,
+              foregroundColor: LifeOsTokens.bgPrimary,
+              onPressed: _save,
+              child: const Text('Save location'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -671,17 +874,19 @@ class _PrayerLogDialogState extends ConsumerState<_PrayerLogDialog> {
 Future<void> _showPrayerTimeDialog(
   BuildContext context,
   PrayerTimeSetting setting,
+  ResolvedPrayerTime? resolved,
 ) {
   return showDialog<void>(
     context: context,
-    builder: (_) => _PrayerTimeDialog(setting: setting),
+    builder: (_) => _PrayerTimeDialog(setting: setting, resolved: resolved),
   );
 }
 
 class _PrayerTimeDialog extends ConsumerStatefulWidget {
-  const _PrayerTimeDialog({required this.setting});
+  const _PrayerTimeDialog({required this.setting, this.resolved});
 
   final PrayerTimeSetting setting;
+  final ResolvedPrayerTime? resolved;
 
   @override
   ConsumerState<_PrayerTimeDialog> createState() => _PrayerTimeDialogState();
@@ -689,17 +894,24 @@ class _PrayerTimeDialog extends ConsumerStatefulWidget {
 
 class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
   late TimeOfDay _time;
+  late bool _isManualOverride;
+  late int _adjustmentMinutes;
   late bool _reminderEnabled;
   late int _offsetMinutes;
 
   @override
   void initState() {
     super.initState();
-    final parts = widget.setting.scheduledTime.split(':');
+    final initialHm = widget.setting.isManualOverride
+        ? widget.setting.scheduledTime
+        : (widget.resolved?.formattedTime ?? '05:00');
+    final parts = initialHm.split(':');
     _time = TimeOfDay(
       hour: int.tryParse(parts[0]) ?? 5,
       minute: int.tryParse(parts[1]) ?? 0,
     );
+    _isManualOverride = widget.setting.isManualOverride;
+    _adjustmentMinutes = widget.setting.adjustmentMinutes;
     _reminderEnabled = widget.setting.reminderEnabled;
     _offsetMinutes = widget.setting.reminderOffsetMinutes;
   }
@@ -712,7 +924,7 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
     return CustomDialog(
       title: '${widget.setting.prayerName.label} time',
       icon: LifeOsIcons.pending,
-      maxWidth: 400,
+      maxWidth: 420,
       actions: [
         SecondaryButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -726,6 +938,8 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
                   id: ref.read(idGeneratorProvider).nextId(),
                   prayerName: widget.setting.prayerName,
                   scheduledTime: formatted,
+                  adjustmentMinutes: _adjustmentMinutes,
+                  isManualOverride: _isManualOverride,
                   reminderEnabled: _reminderEnabled,
                   reminderOffsetMinutes: _offsetMinutes,
                   now: ref.read(clockProvider).nowUtc(),
@@ -739,24 +953,60 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('Scheduled time: $formatted')),
-              SecondaryButton(
-                height: 36,
-                onPressed: () async {
-                  final picked = await showTimePicker(
-                    context: context,
-                    initialTime: _time,
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _time = picked);
-                  }
-                },
-                child: const Text('Pick time'),
-              ),
-            ],
+          SwitchListTile(
+            contentPadding: EdgeInsetsDirectional.zero,
+            title: const Text('Manual time override'),
+            subtitle: Text(
+              _isManualOverride
+                  ? 'Uses the time picked below instead of calculation.'
+                  : 'Uses offline calculation with minute adjustment.',
+            ),
+            value: _isManualOverride,
+            onChanged: (v) => setState(() => _isManualOverride = v),
           ),
+          const SizedBox(height: LifeOsTokens.spaceSm),
+          if (_isManualOverride)
+            Row(
+              children: [
+                Expanded(child: Text('Manual time: $formatted')),
+                SecondaryButton(
+                  height: 36,
+                  onPressed: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: _time,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _time = picked);
+                    }
+                  },
+                  child: const Text('Pick time'),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                const Expanded(child: Text('Minute adjustment')),
+                IconButton(
+                  icon: const Icon(LifeOsIcons.chevronLeft, size: 16),
+                  onPressed: () => setState(
+                    () => _adjustmentMinutes =
+                        (_adjustmentMinutes - 1).clamp(-120, 120),
+                  ),
+                ),
+                Text(
+                  '${_adjustmentMinutes > 0 ? '+' : ''}$_adjustmentMinutes min',
+                ),
+                IconButton(
+                  icon: const Icon(LifeOsIcons.chevronRight, size: 16),
+                  onPressed: () => setState(
+                    () => _adjustmentMinutes =
+                        (_adjustmentMinutes + 1).clamp(-120, 120),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: LifeOsTokens.spaceMd),
           SwitchListTile(
             contentPadding: EdgeInsetsDirectional.zero,
