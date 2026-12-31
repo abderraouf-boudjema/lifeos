@@ -198,7 +198,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'LifeOS never sends noisy or guilt-based notifications. Sync applies only the prayer reminders you explicitly enabled.',
+                    'Scheduled prayer-time reminders are not active yet. '
+                    'Your preferences are saved locally only.',
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: LifeOsTokens.spaceMd),

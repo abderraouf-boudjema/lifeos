@@ -51,34 +51,15 @@ class NotificationService {
 
     if (enabled.isEmpty) {
       await _plugin.cancelAll();
-      return 'No reminders enabled. Cleared any scheduled LifeOS reminders.';
+      return 'No reminders enabled.';
     }
 
     final names = enabled
         .map((s) => '${s.prayerName.label} (${s.scheduledTime})')
         .join(', ');
 
-    try {
-      await _plugin.show(
-        id: 100,
-        title: 'LifeOS prayer reminders updated',
-        body: 'Saved gentle reminder preferences for: $names.',
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'lifeos_gentle_reminders',
-            'Gentle reminders',
-            channelDescription: 'Optional calm reminders configured in LifeOS.',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
-          linux: LinuxNotificationDetails(),
-        ),
-      );
-      return 'Notification service ready. Active preferences: $names.';
-    } catch (_) {
-      return 'Saved preferences locally ($names). OS notification delivery '
-          'is unavailable in this environment.';
-    }
+    return 'Saved preferences locally for: $names. '
+        'Scheduled prayer-time reminders are not active yet.';
   }
 
   Future<void> cancelAll() async {

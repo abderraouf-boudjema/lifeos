@@ -463,6 +463,31 @@ class _PrayerTimesTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
       children: [
+        ElevatedCard(
+          borderColor: surfaces.warning.withValues(alpha: 0.35),
+          color: surfaces.warning.withValues(alpha: 0.08),
+          padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceMd),
+          child: Row(
+            children: [
+              Icon(
+                LifeOsIcons.info,
+                size: 16,
+                color: surfaces.warning,
+              ),
+              const SizedBox(width: LifeOsTokens.spaceSm),
+              Expanded(
+                child: Text(
+                  'Scheduled prayer-time reminders are not active yet. '
+                  'Reminder toggles save your preferences locally only.',
+                  style: LifeOsTokens.bodySmall(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: LifeOsTokens.spaceMd),
         settingsAsync.when(
           data: (settings) => Column(
             children: [
@@ -735,7 +760,10 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
           const SizedBox(height: LifeOsTokens.spaceMd),
           SwitchListTile(
             contentPadding: EdgeInsetsDirectional.zero,
-            title: const Text('Gentle reminder'),
+            title: const Text('Reminder preference'),
+            subtitle: const Text(
+              'Not active yet — saved locally only.',
+            ),
             value: _reminderEnabled,
             onChanged: (value) => setState(() => _reminderEnabled = value),
           ),
