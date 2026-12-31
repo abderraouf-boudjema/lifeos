@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/core_providers.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
@@ -461,25 +462,29 @@ class _PrayerTimesTab extends ConsumerWidget {
     final resolved = ref.watch(resolvedPrayerTimesProvider(today));
     final surfaces = LifeOsSurfaceColors.of(context);
 
+    final notifications = ref.watch(notificationServiceProvider);
+    final isUnsupported = !notifications.supportsScheduling;
+
     return ListView(
       padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
       children: [
         ElevatedCard(
-          borderColor: surfaces.warning.withValues(alpha: 0.35),
-          color: surfaces.warning.withValues(alpha: 0.08),
+          borderColor: (isUnsupported ? surfaces.warning : surfaces.success)
+              .withValues(alpha: 0.35),
+          color: (isUnsupported ? surfaces.warning : surfaces.success)
+              .withValues(alpha: 0.08),
           padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceMd),
           child: Row(
             children: [
               Icon(
-                LifeOsIcons.info,
+                isUnsupported ? LifeOsIcons.info : LifeOsIcons.completed,
                 size: 16,
-                color: surfaces.warning,
+                color: isUnsupported ? surfaces.warning : surfaces.success,
               ),
               const SizedBox(width: LifeOsTokens.spaceSm),
               Expanded(
                 child: Text(
-                  'Scheduled prayer-time reminders are not active yet. '
-                  'Reminder toggles save your preferences locally only.',
+                  notifications.platformSupportNotice,
                   style: LifeOsTokens.bodySmall(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
@@ -657,6 +662,19 @@ class _LocationCalculationCardState
             ishaAngle: isha,
           ),
           now: ref.read(clockProvider).nowUtc(),
+        );
+    final allSettings =
+        await ref.read(prayerRepositoryProvider).watchSettings().first;
+    await ref.read(notificationServiceProvider).schedulePrayerReminders(
+          prefs: PrayerLocationPreferences(
+            latitude: lat,
+            longitude: lon,
+            locationLabel: _labelCtrl.text.trim(),
+            fajrAngle: fajr,
+            ishaAngle: isha,
+          ),
+          settings: allSettings,
+          nowLocal: ref.read(clockProvider).nowUtc().toLocal(),
         );
   }
 
@@ -944,6 +962,17 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
                   reminderOffsetMinutes: _offsetMinutes,
                   now: ref.read(clockProvider).nowUtc(),
                 );
+            final allSettings =
+                await ref.read(prayerRepositoryProvider).watchSettings().first;
+            final prefs = await ref
+                .read(prayerRepositoryProvider)
+                .watchLocationPreferences()
+                .first;
+            await ref.read(notificationServiceProvider).schedulePrayerReminders(
+                  prefs: prefs,
+                  settings: allSettings,
+                  nowLocal: ref.read(clockProvider).nowUtc().toLocal(),
+                );
             if (context.mounted) Navigator.of(context).pop();
           },
           child: const Text('Save'),
@@ -1010,9 +1039,11 @@ class _PrayerTimeDialogState extends ConsumerState<_PrayerTimeDialog> {
           const SizedBox(height: LifeOsTokens.spaceMd),
           SwitchListTile(
             contentPadding: EdgeInsetsDirectional.zero,
-            title: const Text('Reminder preference'),
-            subtitle: const Text(
-              'Not active yet — saved locally only.',
+            title: const Text('Reminder'),
+            subtitle: Text(
+              ref.read(notificationServiceProvider).supportsScheduling
+                  ? 'Scheduled locally on Android.'
+                  : 'Saved locally (not supported on this platform).',
             ),
             value: _reminderEnabled,
             onChanged: (value) => setState(() => _reminderEnabled = value),

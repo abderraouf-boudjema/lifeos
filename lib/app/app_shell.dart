@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/routing/app_route.dart';
 import '../core/theme/design_tokens.dart';
 import '../core/widgets/app_surfaces.dart';
 import '../features/ambient_audio/presentation/widgets/ambient_mini_player.dart';
+import '../features/prayer/data/prayer_providers.dart';
 import 'widgets/app_header.dart';
 import 'widgets/app_sidebar.dart';
 import 'widgets/mobile_navigation.dart';
@@ -14,7 +16,7 @@ import 'widgets/mobile_navigation.dart';
 ///   command header over an atmospheric midnight-navy canvas.
 /// - Mobile (Android / < 840px): Compact top bar + floating frosted bottom
 ///   navigation with secondary modules sheet and full safe-area handling.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -28,7 +30,8 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(prayerReminderAutoRescheduleProvider);
     final currentDestination =
         AppDestination.values[navigationShell.currentIndex];
 

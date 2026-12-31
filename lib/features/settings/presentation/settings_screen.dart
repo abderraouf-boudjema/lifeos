@@ -63,13 +63,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _syncReminders() async {
-    final settings = await ref
-        .read(prayerRepositoryProvider)
-        .watchSettings()
-        .first;
+    final repo = ref.read(prayerRepositoryProvider);
+    final settings = await repo.watchSettings().first;
+    final prefs = await repo.watchLocationPreferences().first;
     final message = await ref
         .read(notificationServiceProvider)
-        .syncPrayerReminderPreferences(settings);
+        .schedulePrayerReminders(
+          prefs: prefs,
+          settings: settings,
+          nowLocal: DateTime.now(),
+        );
     if (mounted) {
       setState(() => _statusMessage = message);
     }
@@ -198,8 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Scheduled prayer-time reminders are not active yet. '
-                    'Your preferences are saved locally only.',
+                    ref.watch(notificationServiceProvider).platformSupportNotice,
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: LifeOsTokens.spaceMd),
