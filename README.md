@@ -3,7 +3,7 @@
 Most productivity apps scatter your goals, study notes, and habits across cloud subscriptions that lock you in and distract you.
 LifeOS keeps everything local in one offline SQLite database — no account, no telemetry, no cloud dependency.
 
-![LifeOS Dashboard](docs/screenshots/dashboard.png)
+![LifeOS Dashboard](docs/screenshots/LifeOS.png)
 
 ## Features
 
