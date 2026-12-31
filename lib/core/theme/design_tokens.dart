@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// LifeOS Design Tokens — Refined Charcoal & Indigo Productivity System
 ///
@@ -197,14 +196,13 @@ final class LifeOsTokens {
     double letterSpacing = -0.8,
     double height = 1.15,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
       );
 
   static TextStyle display({
@@ -214,14 +212,13 @@ final class LifeOsTokens {
     double letterSpacing = -0.5,
     double height = 1.2,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
       );
 
   static TextStyle numeric({
@@ -231,15 +228,14 @@ final class LifeOsTokens {
     double letterSpacing = -0.5,
     double height = 1.15,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle heading1({
@@ -249,14 +245,13 @@ final class LifeOsTokens {
     double letterSpacing = -0.35,
     double height = 1.25,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
       );
 
   static TextStyle heading2({
@@ -266,14 +261,13 @@ final class LifeOsTokens {
     double letterSpacing = -0.25,
     double height = 1.3,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
       );
 
   static TextStyle heading3({
@@ -283,14 +277,13 @@ final class LifeOsTokens {
     double letterSpacing = -0.15,
     double height = 1.35,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontDisplay,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
       );
 
   static TextStyle bodyLarge({
@@ -299,13 +292,12 @@ final class LifeOsTokens {
     double size = fontSizeBodyLg,
     double height = 1.5,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
       );
 
   static TextStyle bodyMedium({
@@ -314,13 +306,12 @@ final class LifeOsTokens {
     double size = fontSizeBody,
     double height = 1.48,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
       );
 
   static TextStyle bodySmall({
@@ -329,13 +320,12 @@ final class LifeOsTokens {
     double size = fontSizeBodySm,
     double height = 1.45,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          height: height,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
       );
 
   static TextStyle caption({
@@ -344,13 +334,12 @@ final class LifeOsTokens {
     double size = fontSizeCaption,
     double letterSpacing = 0.0,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
       );
 
   static TextStyle label({
@@ -359,26 +348,24 @@ final class LifeOsTokens {
     double size = fontSizeLabel,
     double letterSpacing = 0.05,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
       );
 
   static TextStyle sectionOverline({
     Color color = textMuted,
     double size = 10.5,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weightMedium,
-          color: color,
-          letterSpacing: 0.75,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weightMedium,
+        color: color,
+        letterSpacing: 0.75,
       );
 
   static TextStyle button({
@@ -387,13 +374,12 @@ final class LifeOsTokens {
     double size = fontSizeButton,
     double letterSpacing = -0.05,
   }) =>
-      GoogleFonts.inter(
-        textStyle: TextStyle(
-          fontSize: size,
-          fontWeight: weight,
-          color: color,
-          letterSpacing: letterSpacing,
-        ),
+      TextStyle(
+        fontFamily: fontBody,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
       );
 }
 
