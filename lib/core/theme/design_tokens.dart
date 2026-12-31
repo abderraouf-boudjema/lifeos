@@ -37,10 +37,10 @@ final class LifeOsTokens {
   static const Color error = Color(0xFFEC6276);
   static const Color errorSoft = Color(0x1AEC6276);
 
-  // High-contrast neutral typography scale
+  // High-contrast neutral typography scale (WCAG AA >= 4.5:1 on dark surfaces)
   static const Color textPrimary = Color(0xFFF2F3F7);
-  static const Color textSecondary = Color(0xFF9AA0AE);
-  static const Color textMuted = Color(0xFF686E7D);
+  static const Color textSecondary = Color(0xFFACB3C2);
+  static const Color textMuted = Color(0xFF8C93A3);
 
   // Whisper-thin hairline borders
   static const Color borderSubtle = Color(0x12FFFFFF); // ~7% white
