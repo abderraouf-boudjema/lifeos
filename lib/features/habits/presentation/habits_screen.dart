@@ -6,6 +6,7 @@ import '../../../core/services/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../goals/data/goals_providers.dart';
 import '../../goals/domain/entities/strategic_goal.dart';
 import '../data/habits_providers.dart';
@@ -40,8 +41,7 @@ class HabitsScreen extends ConsumerWidget {
               assetPath: 'assets/images/habits_banner.jpg',
               overline: 'Consistency · Routines',
               title: 'Habits',
-              subtitle:
-                  'Calm daily consistency — adjustable without altering strategic goals.',
+              subtitle: AppLocalizations.of(context).habitsHeroSubtitle,
               accentColor: surfaces.success,
               actions: PrimaryButton(
                 onPressed: () =>
@@ -61,8 +61,7 @@ class HabitsScreen extends ConsumerWidget {
                       icon: LifeOsIcons.habits,
                       iconColor: surfaces.success,
                       title: 'Steady daily rhythms',
-                      subtitle:
-                          'Track recurring routines calmly over time without punitive streaks or loud gamification.',
+                      subtitle: AppLocalizations.of(context).habitsEmptySubtitle,
                       actionLabel: 'Create first habit',
                       onAction: () =>
                           showCreateOrEditHabitDialog(context, goals: goals),
@@ -376,7 +375,7 @@ class _HabitDialogState extends ConsumerState<_HabitDialog> {
 
     return CustomDialog(
       title: existing == null ? 'New habit' : 'Edit habit',
-      subtitle: 'Build calm, sustainable daily routines.',
+      subtitle: AppLocalizations.of(context).habitsDialogSubtitle,
       icon: LifeOsIcons.habits,
       maxWidth: 460,
       actions: [

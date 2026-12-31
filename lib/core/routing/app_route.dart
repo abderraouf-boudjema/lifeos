@@ -17,7 +17,7 @@ enum AppDestination {
     inBottomBar: true,
     phase: 1,
     summary:
-        'Calm overview of today\'s priorities, active strategic goals, '
+        'Overview of today\'s priorities, active strategic goals, '
         'upcoming events, habits, and study sessions.',
   ),
   goals(
@@ -127,7 +127,7 @@ enum AppDestination {
     inBottomBar: false,
     phase: 3,
     summary:
-        'Calm, private tracking for the five daily Islamic prayers with '
+        'Private tracking for the five daily Islamic prayers with '
         'weekly and monthly statistics and local prayer times.',
   ),
   health(

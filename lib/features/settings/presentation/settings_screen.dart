@@ -161,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
               title: 'Versioned local backup',
-              subtitle: 'Export or restore all SQLite tables as JSON',
+              subtitle: l10n.settingsBackupSubtitle,
               icon: LifeOsIcons.download,
               iconColor: surfaces.accentPrimary,
               child: Column(
@@ -193,7 +193,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
-              title: 'Gentle opt-in reminders',
+              title: l10n.settingsRemindersTitle,
               subtitle: 'Notifications',
               icon: LifeOsIcons.bell,
               iconColor: LifeOsTokens.accentPrayer,
@@ -318,10 +318,11 @@ class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
   @override
   Widget build(BuildContext context) {
     final surfaces = LifeOsSurfaceColors.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return CustomDialog(
       title: 'Restore from JSON backup',
-      subtitle: 'Atomically validates schema version before restoring.',
+      subtitle: l10n.settingsRestoreSubtitle,
       icon: LifeOsIcons.refresh,
       maxWidth: 520,
       actions: [

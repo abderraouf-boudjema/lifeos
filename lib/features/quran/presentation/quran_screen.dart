@@ -5,6 +5,7 @@ import '../../../core/services/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
 
@@ -37,8 +38,8 @@ class QuranScreen extends ConsumerWidget {
                   assetPath: 'assets/images/quran_banner.jpg',
                   overline: 'Module · Reflection',
                   title: 'Quran',
-                  subtitle:
-                      'Calm memorization, revision, daily targets, and reading history · $progressCount surah records.',
+                  subtitle: AppLocalizations.of(context)
+                      .quranHeroSubtitle(progressCount),
                   accentColor: LifeOsTokens.accentQuran,
                 ),
               ),
@@ -102,13 +103,14 @@ class _MemorizationTab extends ConsumerWidget {
         progressAsync.when(
           data: (items) {
             if (items.isEmpty) {
-              return const ElevatedCard(
-                padding: EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
+              return ElevatedCard(
+                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
                 child: EmptyState(
                   icon: LifeOsIcons.quran,
                   iconColor: LifeOsTokens.accentQuran,
                   title: 'No memorization records yet',
-                  subtitle: 'Add a surah to calmly track ayahs and review status.',
+                  subtitle:
+                      AppLocalizations.of(context).quranProgressEmptySubtitle,
                 ),
               );
             }
@@ -208,13 +210,14 @@ class _RevisionsTab extends ConsumerWidget {
         revisionsAsync.when(
           data: (entries) {
             if (entries.isEmpty) {
-              return const ElevatedCard(
-                padding: EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
+              return ElevatedCard(
+                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
                 child: EmptyState(
                   icon: LifeOsIcons.revision,
                   iconColor: LifeOsTokens.accentQuran,
                   title: 'No revision sessions yet',
-                  subtitle: 'Record your daily review sessions calmly here.',
+                  subtitle:
+                      AppLocalizations.of(context).quranRevisionEmptySubtitle,
                 ),
               );
             }
@@ -297,13 +300,14 @@ class _TargetsTab extends ConsumerWidget {
         targetsAsync.when(
           data: (targets) {
             if (targets.isEmpty) {
-              return const ElevatedCard(
-                padding: EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
+              return ElevatedCard(
+                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
                 child: EmptyState(
                   icon: LifeOsIcons.goals,
                   iconColor: LifeOsTokens.accentQuran,
                   title: 'No daily targets set',
-                  subtitle: 'Keep a gentle, sustainable daily Quran goal.',
+                  subtitle:
+                      AppLocalizations.of(context).quranTargetsEmptySubtitle,
                 ),
               );
             }

@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @navGroupGovernance.
   ///
   /// In en, this message translates to:
-  /// **'Governance'**
+  /// **'Review'**
   String get navGroupGovernance;
 
   /// No description provided for @navDashboard.
@@ -375,6 +375,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Table row counts'**
   String get settingsTableCounts;
+
+  /// No description provided for @settingsBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up or restore all your data'**
+  String get settingsBackupSubtitle;
+
+  /// No description provided for @settingsRestoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup is checked before anything is replaced.'**
+  String get settingsRestoreSubtitle;
+
+  /// No description provided for @settingsRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opt-in reminders'**
+  String get settingsRemindersTitle;
+
+  /// No description provided for @goalsLedgerEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet'**
+  String get goalsLedgerEmptyTitle;
+
+  /// No description provided for @goalsReviewDecisionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly review decision'**
+  String get goalsReviewDecisionSubtitle;
+
+  /// No description provided for @habitsHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily routines you can adjust without changing your goals.'**
+  String get habitsHeroSubtitle;
+
+  /// No description provided for @habitsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track recurring routines over time without streaks or noise.'**
+  String get habitsEmptySubtitle;
+
+  /// No description provided for @habitsDialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build sustainable daily routines.'**
+  String get habitsDialogSubtitle;
+
+  /// No description provided for @prayerHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private local tracking for the five daily prayers. No streaks or guilt.'**
+  String get prayerHeroSubtitle;
+
+  /// No description provided for @quranHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memorization, revision, daily targets, and reading history · {count} surah records.'**
+  String quranHeroSubtitle(int count);
+
+  /// No description provided for @quranProgressEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a surah to track ayahs and review status.'**
+  String get quranProgressEmptySubtitle;
+
+  /// No description provided for @quranRevisionEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your daily review sessions here.'**
+  String get quranRevisionEmptySubtitle;
+
+  /// No description provided for @quranTargetsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a sustainable daily Quran goal.'**
+  String get quranTargetsEmptySubtitle;
+
+  /// No description provided for @audioDashboardEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Lo-fi instrumentals or offline Nature soundscapes while you work.'**
+  String get audioDashboardEmptySubtitle;
 
   /// No description provided for @retry.
   ///

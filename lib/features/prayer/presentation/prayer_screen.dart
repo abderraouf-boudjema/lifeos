@@ -6,6 +6,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/prayer_providers.dart';
 import '../domain/prayer_models.dart';
 
@@ -39,8 +40,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   LifeOsTokens.spaceLg,
                   LifeOsTokens.spaceLg,
                   LifeOsTokens.spaceLg,
@@ -50,8 +51,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   assetPath: 'assets/images/prayer_banner.jpg',
                   overline: 'Module · Devotion',
                   title: 'Prayer',
-                  subtitle:
-                      'Calm, private local tracking for the five daily prayers. No streaks or guilt.',
+                  subtitle: AppLocalizations.of(context).prayerHeroSubtitle,
                   accentColor: LifeOsTokens.accentPrayer,
                 ),
               ),
