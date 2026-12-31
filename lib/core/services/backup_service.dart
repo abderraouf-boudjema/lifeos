@@ -57,6 +57,7 @@ class BackupService {
     'study_sessions',
     'study_pauses',
     'study_preferences',
+    'study_forest_trees',
     'audio_favorites',
     'audio_playback_history',
     'audio_preferences',

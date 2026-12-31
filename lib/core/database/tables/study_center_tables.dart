@@ -56,3 +56,29 @@ class StudyPreferences extends Table with SyncableTable {
   RealColumn get ambientVolume => real().withDefault(const Constant(0.35))();
   BoolColumn get chimeEnabled => boolean().withDefault(const Constant(true))();
 }
+
+/// Persistent mapping between a real [StudySessions] record and its exported
+/// `.glb` tree asset in `assets/models/trees/`, including saved growth state
+/// for active, interrupted, and completed sessions.
+@DataClassName('StudyForestTreeRow')
+@TableIndex(
+  name: 'idx_study_forest_trees_session_id',
+  columns: {#studySessionId},
+)
+@TableIndex(
+  name: 'idx_study_forest_trees_status',
+  columns: {#completionStatus},
+)
+@TableIndex(name: 'idx_study_forest_trees_deleted_at', columns: {#deletedAt})
+class StudyForestTrees extends Table with SyncableTable {
+  TextColumn get treeAssetId => text()();
+  TextColumn get studySessionId => text().references(StudySessions, #id)();
+  RealColumn get growthProgress => real().withDefault(const Constant(0.05))();
+
+  /// `active`, `interrupted`, or `completed`.
+  TextColumn get completionStatus =>
+      text().withDefault(const Constant('active'))();
+  TextColumn get subject => text().withDefault(const Constant('General'))();
+  IntColumn get sessionDuration => integer().withDefault(const Constant(0))();
+  DateTimeColumn get creationDate => dateTime()();
+}

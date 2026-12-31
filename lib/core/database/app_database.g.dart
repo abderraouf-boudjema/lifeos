@@ -11518,6 +11518,799 @@ class StudyPreferencesCompanion extends UpdateCompanion<StudyPreferencesRow> {
   }
 }
 
+class $StudyForestTreesTable extends StudyForestTrees
+    with TableInfo<$StudyForestTreesTable, StudyForestTreeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudyForestTreesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local_only'),
+  );
+  static const VerificationMeta _treeAssetIdMeta = const VerificationMeta(
+    'treeAssetId',
+  );
+  @override
+  late final GeneratedColumn<String> treeAssetId = GeneratedColumn<String>(
+    'tree_asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _studySessionIdMeta = const VerificationMeta(
+    'studySessionId',
+  );
+  @override
+  late final GeneratedColumn<String> studySessionId = GeneratedColumn<String>(
+    'study_session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES study_sessions (id)',
+    ),
+  );
+  static const VerificationMeta _growthProgressMeta = const VerificationMeta(
+    'growthProgress',
+  );
+  @override
+  late final GeneratedColumn<double> growthProgress = GeneratedColumn<double>(
+    'growth_progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.05),
+  );
+  static const VerificationMeta _completionStatusMeta = const VerificationMeta(
+    'completionStatus',
+  );
+  @override
+  late final GeneratedColumn<String> completionStatus = GeneratedColumn<String>(
+    'completion_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('General'),
+  );
+  static const VerificationMeta _sessionDurationMeta = const VerificationMeta(
+    'sessionDuration',
+  );
+  @override
+  late final GeneratedColumn<int> sessionDuration = GeneratedColumn<int>(
+    'session_duration',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _creationDateMeta = const VerificationMeta(
+    'creationDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creationDate = GeneratedColumn<DateTime>(
+    'creation_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    treeAssetId,
+    studySessionId,
+    growthProgress,
+    completionStatus,
+    subject,
+    sessionDuration,
+    creationDate,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'study_forest_trees';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StudyForestTreeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('tree_asset_id')) {
+      context.handle(
+        _treeAssetIdMeta,
+        treeAssetId.isAcceptableOrUnknown(
+          data['tree_asset_id']!,
+          _treeAssetIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_treeAssetIdMeta);
+    }
+    if (data.containsKey('study_session_id')) {
+      context.handle(
+        _studySessionIdMeta,
+        studySessionId.isAcceptableOrUnknown(
+          data['study_session_id']!,
+          _studySessionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_studySessionIdMeta);
+    }
+    if (data.containsKey('growth_progress')) {
+      context.handle(
+        _growthProgressMeta,
+        growthProgress.isAcceptableOrUnknown(
+          data['growth_progress']!,
+          _growthProgressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completion_status')) {
+      context.handle(
+        _completionStatusMeta,
+        completionStatus.isAcceptableOrUnknown(
+          data['completion_status']!,
+          _completionStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    }
+    if (data.containsKey('session_duration')) {
+      context.handle(
+        _sessionDurationMeta,
+        sessionDuration.isAcceptableOrUnknown(
+          data['session_duration']!,
+          _sessionDurationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creation_date')) {
+      context.handle(
+        _creationDateMeta,
+        creationDate.isAcceptableOrUnknown(
+          data['creation_date']!,
+          _creationDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_creationDateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StudyForestTreeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudyForestTreeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      treeAssetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tree_asset_id'],
+      )!,
+      studySessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}study_session_id'],
+      )!,
+      growthProgress: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}growth_progress'],
+      )!,
+      completionStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completion_status'],
+      )!,
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
+      sessionDuration: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_duration'],
+      )!,
+      creationDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creation_date'],
+      )!,
+    );
+  }
+
+  @override
+  $StudyForestTreesTable createAlias(String alias) {
+    return $StudyForestTreesTable(attachedDatabase, alias);
+  }
+}
+
+class StudyForestTreeRow extends DataClass
+    implements Insertable<StudyForestTreeRow> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Reserved for future multi-user support; null in single-user local v1.
+  final String? ownerId;
+
+  /// Creation timestamp (UTC).
+  final DateTime createdAt;
+
+  /// Last modification timestamp (UTC).
+  final DateTime updatedAt;
+
+  /// Soft-delete tombstone (UTC); null while active.
+  final DateTime? deletedAt;
+
+  /// Future sync state: `local_only`, `pending_sync`, `synced`, `conflict`.
+  final String syncStatus;
+  final String treeAssetId;
+  final String studySessionId;
+  final double growthProgress;
+
+  /// `active`, `interrupted`, or `completed`.
+  final String completionStatus;
+  final String subject;
+  final int sessionDuration;
+  final DateTime creationDate;
+  const StudyForestTreeRow({
+    required this.id,
+    this.ownerId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncStatus,
+    required this.treeAssetId,
+    required this.studySessionId,
+    required this.growthProgress,
+    required this.completionStatus,
+    required this.subject,
+    required this.sessionDuration,
+    required this.creationDate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['tree_asset_id'] = Variable<String>(treeAssetId);
+    map['study_session_id'] = Variable<String>(studySessionId);
+    map['growth_progress'] = Variable<double>(growthProgress);
+    map['completion_status'] = Variable<String>(completionStatus);
+    map['subject'] = Variable<String>(subject);
+    map['session_duration'] = Variable<int>(sessionDuration);
+    map['creation_date'] = Variable<DateTime>(creationDate);
+    return map;
+  }
+
+  StudyForestTreesCompanion toCompanion(bool nullToAbsent) {
+    return StudyForestTreesCompanion(
+      id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      treeAssetId: Value(treeAssetId),
+      studySessionId: Value(studySessionId),
+      growthProgress: Value(growthProgress),
+      completionStatus: Value(completionStatus),
+      subject: Value(subject),
+      sessionDuration: Value(sessionDuration),
+      creationDate: Value(creationDate),
+    );
+  }
+
+  factory StudyForestTreeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudyForestTreeRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      treeAssetId: serializer.fromJson<String>(json['treeAssetId']),
+      studySessionId: serializer.fromJson<String>(json['studySessionId']),
+      growthProgress: serializer.fromJson<double>(json['growthProgress']),
+      completionStatus: serializer.fromJson<String>(json['completionStatus']),
+      subject: serializer.fromJson<String>(json['subject']),
+      sessionDuration: serializer.fromJson<int>(json['sessionDuration']),
+      creationDate: serializer.fromJson<DateTime>(json['creationDate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'treeAssetId': serializer.toJson<String>(treeAssetId),
+      'studySessionId': serializer.toJson<String>(studySessionId),
+      'growthProgress': serializer.toJson<double>(growthProgress),
+      'completionStatus': serializer.toJson<String>(completionStatus),
+      'subject': serializer.toJson<String>(subject),
+      'sessionDuration': serializer.toJson<int>(sessionDuration),
+      'creationDate': serializer.toJson<DateTime>(creationDate),
+    };
+  }
+
+  StudyForestTreeRow copyWith({
+    String? id,
+    Value<String?> ownerId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? syncStatus,
+    String? treeAssetId,
+    String? studySessionId,
+    double? growthProgress,
+    String? completionStatus,
+    String? subject,
+    int? sessionDuration,
+    DateTime? creationDate,
+  }) => StudyForestTreeRow(
+    id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    treeAssetId: treeAssetId ?? this.treeAssetId,
+    studySessionId: studySessionId ?? this.studySessionId,
+    growthProgress: growthProgress ?? this.growthProgress,
+    completionStatus: completionStatus ?? this.completionStatus,
+    subject: subject ?? this.subject,
+    sessionDuration: sessionDuration ?? this.sessionDuration,
+    creationDate: creationDate ?? this.creationDate,
+  );
+  StudyForestTreeRow copyWithCompanion(StudyForestTreesCompanion data) {
+    return StudyForestTreeRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      treeAssetId: data.treeAssetId.present
+          ? data.treeAssetId.value
+          : this.treeAssetId,
+      studySessionId: data.studySessionId.present
+          ? data.studySessionId.value
+          : this.studySessionId,
+      growthProgress: data.growthProgress.present
+          ? data.growthProgress.value
+          : this.growthProgress,
+      completionStatus: data.completionStatus.present
+          ? data.completionStatus.value
+          : this.completionStatus,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      sessionDuration: data.sessionDuration.present
+          ? data.sessionDuration.value
+          : this.sessionDuration,
+      creationDate: data.creationDate.present
+          ? data.creationDate.value
+          : this.creationDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyForestTreeRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('treeAssetId: $treeAssetId, ')
+          ..write('studySessionId: $studySessionId, ')
+          ..write('growthProgress: $growthProgress, ')
+          ..write('completionStatus: $completionStatus, ')
+          ..write('subject: $subject, ')
+          ..write('sessionDuration: $sessionDuration, ')
+          ..write('creationDate: $creationDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    treeAssetId,
+    studySessionId,
+    growthProgress,
+    completionStatus,
+    subject,
+    sessionDuration,
+    creationDate,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudyForestTreeRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.treeAssetId == this.treeAssetId &&
+          other.studySessionId == this.studySessionId &&
+          other.growthProgress == this.growthProgress &&
+          other.completionStatus == this.completionStatus &&
+          other.subject == this.subject &&
+          other.sessionDuration == this.sessionDuration &&
+          other.creationDate == this.creationDate);
+}
+
+class StudyForestTreesCompanion extends UpdateCompanion<StudyForestTreeRow> {
+  final Value<String> id;
+  final Value<String?> ownerId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<String> treeAssetId;
+  final Value<String> studySessionId;
+  final Value<double> growthProgress;
+  final Value<String> completionStatus;
+  final Value<String> subject;
+  final Value<int> sessionDuration;
+  final Value<DateTime> creationDate;
+  final Value<int> rowid;
+  const StudyForestTreesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.treeAssetId = const Value.absent(),
+    this.studySessionId = const Value.absent(),
+    this.growthProgress = const Value.absent(),
+    this.completionStatus = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.sessionDuration = const Value.absent(),
+    this.creationDate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StudyForestTreesCompanion.insert({
+    required String id,
+    this.ownerId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required String treeAssetId,
+    required String studySessionId,
+    this.growthProgress = const Value.absent(),
+    this.completionStatus = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.sessionDuration = const Value.absent(),
+    required DateTime creationDate,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       treeAssetId = Value(treeAssetId),
+       studySessionId = Value(studySessionId),
+       creationDate = Value(creationDate);
+  static Insertable<StudyForestTreeRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<String>? treeAssetId,
+    Expression<String>? studySessionId,
+    Expression<double>? growthProgress,
+    Expression<String>? completionStatus,
+    Expression<String>? subject,
+    Expression<int>? sessionDuration,
+    Expression<DateTime>? creationDate,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (treeAssetId != null) 'tree_asset_id': treeAssetId,
+      if (studySessionId != null) 'study_session_id': studySessionId,
+      if (growthProgress != null) 'growth_progress': growthProgress,
+      if (completionStatus != null) 'completion_status': completionStatus,
+      if (subject != null) 'subject': subject,
+      if (sessionDuration != null) 'session_duration': sessionDuration,
+      if (creationDate != null) 'creation_date': creationDate,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StudyForestTreesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? ownerId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? syncStatus,
+    Value<String>? treeAssetId,
+    Value<String>? studySessionId,
+    Value<double>? growthProgress,
+    Value<String>? completionStatus,
+    Value<String>? subject,
+    Value<int>? sessionDuration,
+    Value<DateTime>? creationDate,
+    Value<int>? rowid,
+  }) {
+    return StudyForestTreesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      treeAssetId: treeAssetId ?? this.treeAssetId,
+      studySessionId: studySessionId ?? this.studySessionId,
+      growthProgress: growthProgress ?? this.growthProgress,
+      completionStatus: completionStatus ?? this.completionStatus,
+      subject: subject ?? this.subject,
+      sessionDuration: sessionDuration ?? this.sessionDuration,
+      creationDate: creationDate ?? this.creationDate,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (treeAssetId.present) {
+      map['tree_asset_id'] = Variable<String>(treeAssetId.value);
+    }
+    if (studySessionId.present) {
+      map['study_session_id'] = Variable<String>(studySessionId.value);
+    }
+    if (growthProgress.present) {
+      map['growth_progress'] = Variable<double>(growthProgress.value);
+    }
+    if (completionStatus.present) {
+      map['completion_status'] = Variable<String>(completionStatus.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (sessionDuration.present) {
+      map['session_duration'] = Variable<int>(sessionDuration.value);
+    }
+    if (creationDate.present) {
+      map['creation_date'] = Variable<DateTime>(creationDate.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyForestTreesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('treeAssetId: $treeAssetId, ')
+          ..write('studySessionId: $studySessionId, ')
+          ..write('growthProgress: $growthProgress, ')
+          ..write('completionStatus: $completionStatus, ')
+          ..write('subject: $subject, ')
+          ..write('sessionDuration: $sessionDuration, ')
+          ..write('creationDate: $creationDate, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AudioFavoritesTable extends AudioFavorites
     with TableInfo<$AudioFavoritesTable, AudioFavoriteRow> {
   @override
@@ -30415,6 +31208,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StudyPreferencesTable studyPreferences = $StudyPreferencesTable(
     this,
   );
+  late final $StudyForestTreesTable studyForestTrees = $StudyForestTreesTable(
+    this,
+  );
   late final $AudioFavoritesTable audioFavorites = $AudioFavoritesTable(this);
   late final $AudioPlaybackHistoryTable audioPlaybackHistory =
       $AudioPlaybackHistoryTable(this);
@@ -30599,6 +31395,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxStudyPreferencesDeletedAt = Index(
     'idx_study_preferences_deleted_at',
     'CREATE INDEX idx_study_preferences_deleted_at ON study_preferences (deleted_at)',
+  );
+  late final Index idxStudyForestTreesSessionId = Index(
+    'idx_study_forest_trees_session_id',
+    'CREATE INDEX idx_study_forest_trees_session_id ON study_forest_trees (study_session_id)',
+  );
+  late final Index idxStudyForestTreesStatus = Index(
+    'idx_study_forest_trees_status',
+    'CREATE INDEX idx_study_forest_trees_status ON study_forest_trees (completion_status)',
+  );
+  late final Index idxStudyForestTreesDeletedAt = Index(
+    'idx_study_forest_trees_deleted_at',
+    'CREATE INDEX idx_study_forest_trees_deleted_at ON study_forest_trees (deleted_at)',
   );
   late final Index idxAudioFavoritesTrackId = Index(
     'idx_audio_favorites_track_id',
@@ -30819,6 +31627,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     studySessions,
     studyPauses,
     studyPreferences,
+    studyForestTrees,
     audioFavorites,
     audioPlaybackHistory,
     audioPreferences,
@@ -30880,6 +31689,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStudyPausesSessionId,
     idxStudyPausesDeletedAt,
     idxStudyPreferencesDeletedAt,
+    idxStudyForestTreesSessionId,
+    idxStudyForestTreesStatus,
+    idxStudyForestTreesDeletedAt,
     idxAudioFavoritesTrackId,
     idxAudioFavoritesDeletedAt,
     idxAudioHistoryPlayedAt,
@@ -38494,6 +39306,26 @@ final class $$StudySessionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$StudyForestTreesTable, List<StudyForestTreeRow>>
+  _studyForestTreesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.studyForestTrees,
+    aliasName: 'study_sessions__id__study_forest_trees__study_session_id',
+  );
+
+  $$StudyForestTreesTableProcessedTableManager get studyForestTreesRefs {
+    final manager = $$StudyForestTreesTableTableManager(
+      $_db,
+      $_db.studyForestTrees,
+    ).filter((f) => f.studySessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _studyForestTreesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StudySessionsTableFilterComposer
@@ -38690,6 +39522,31 @@ class $$StudySessionsTableFilterComposer
           }) => $$StudyPausesTableFilterComposer(
             $db: $db,
             $table: $db.studyPauses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> studyForestTreesRefs(
+    Expression<bool> Function($$StudyForestTreesTableFilterComposer f) f,
+  ) {
+    final $$StudyForestTreesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.studyForestTrees,
+      getReferencedColumn: (t) => t.studySessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudyForestTreesTableFilterComposer(
+            $db: $db,
+            $table: $db.studyForestTrees,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -39057,6 +39914,31 @@ class $$StudySessionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> studyForestTreesRefs<T extends Object>(
+    Expression<T> Function($$StudyForestTreesTableAnnotationComposer a) f,
+  ) {
+    final $$StudyForestTreesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.studyForestTrees,
+      getReferencedColumn: (t) => t.studySessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudyForestTreesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.studyForestTrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StudySessionsTableTableManager
@@ -39077,6 +39959,7 @@ class $$StudySessionsTableTableManager
             bool projectId,
             bool subjectId,
             bool studyPausesRefs,
+            bool studyForestTreesRefs,
           })
         > {
   $$StudySessionsTableTableManager(_$AppDatabase db, $StudySessionsTable table)
@@ -39208,11 +40091,13 @@ class $$StudySessionsTableTableManager
                 projectId = false,
                 subjectId = false,
                 studyPausesRefs = false,
+                studyForestTreesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (studyPausesRefs) db.studyPauses,
+                    if (studyForestTreesRefs) db.studyForestTrees,
                   ],
                   addJoins:
                       <
@@ -39300,6 +40185,26 @@ class $$StudySessionsTableTableManager
                           referencedColumn: 'session_id',
                           typedResults: items,
                         ),
+                      if (studyForestTreesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StudySessionRow,
+                          $StudySessionsTable,
+                          StudyForestTreeRow,
+                          $StudyForestTreesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StudySessionsTableReferences
+                              ._studyForestTreesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StudySessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).studyForestTreesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'study_session_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -39325,6 +40230,7 @@ typedef $$StudySessionsTableProcessedTableManager =
         bool projectId,
         bool subjectId,
         bool studyPausesRefs,
+        bool studyForestTreesRefs,
       })
     >;
 typedef $$StudyPausesTableCreateCompanionBuilder =
@@ -40285,6 +41191,503 @@ typedef $$StudyPreferencesTableProcessedTableManager =
       (StudyPreferencesRow, $$StudyPreferencesTableReferences),
       StudyPreferencesRow,
       PrefetchHooks Function({bool lastSelectedSubjectId})
+    >;
+typedef $$StudyForestTreesTableCreateCompanionBuilder =
+    StudyForestTreesCompanion Function({
+      required String id,
+      Value<String?> ownerId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      required String treeAssetId,
+      required String studySessionId,
+      Value<double> growthProgress,
+      Value<String> completionStatus,
+      Value<String> subject,
+      Value<int> sessionDuration,
+      required DateTime creationDate,
+      Value<int> rowid,
+    });
+typedef $$StudyForestTreesTableUpdateCompanionBuilder =
+    StudyForestTreesCompanion Function({
+      Value<String> id,
+      Value<String?> ownerId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String> treeAssetId,
+      Value<String> studySessionId,
+      Value<double> growthProgress,
+      Value<String> completionStatus,
+      Value<String> subject,
+      Value<int> sessionDuration,
+      Value<DateTime> creationDate,
+      Value<int> rowid,
+    });
+
+final class $$StudyForestTreesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StudyForestTreesTable,
+          StudyForestTreeRow
+        > {
+  $$StudyForestTreesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StudySessionsTable _studySessionIdTable(_$AppDatabase db) => db
+      .studySessions
+      .createAlias('study_forest_trees__study_session_id__study_sessions__id');
+
+  $$StudySessionsTableProcessedTableManager get studySessionId {
+    final $_column = $_itemColumn<String>('study_session_id')!;
+
+    final manager = $$StudySessionsTableTableManager(
+      $_db,
+      $_db.studySessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_studySessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StudyForestTreesTableFilterComposer
+    extends Composer<_$AppDatabase, $StudyForestTreesTable> {
+  $$StudyForestTreesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get treeAssetId => $composableBuilder(
+    column: $table.treeAssetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get growthProgress => $composableBuilder(
+    column: $table.growthProgress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get completionStatus => $composableBuilder(
+    column: $table.completionStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sessionDuration => $composableBuilder(
+    column: $table.sessionDuration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creationDate => $composableBuilder(
+    column: $table.creationDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StudySessionsTableFilterComposer get studySessionId {
+    final $$StudySessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studySessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudyForestTreesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudyForestTreesTable> {
+  $$StudyForestTreesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get treeAssetId => $composableBuilder(
+    column: $table.treeAssetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get growthProgress => $composableBuilder(
+    column: $table.growthProgress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get completionStatus => $composableBuilder(
+    column: $table.completionStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sessionDuration => $composableBuilder(
+    column: $table.sessionDuration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creationDate => $composableBuilder(
+    column: $table.creationDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StudySessionsTableOrderingComposer get studySessionId {
+    final $$StudySessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studySessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudyForestTreesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudyForestTreesTable> {
+  $$StudyForestTreesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get treeAssetId => $composableBuilder(
+    column: $table.treeAssetId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get growthProgress => $composableBuilder(
+    column: $table.growthProgress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get completionStatus => $composableBuilder(
+    column: $table.completionStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  GeneratedColumn<int> get sessionDuration => $composableBuilder(
+    column: $table.sessionDuration,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creationDate => $composableBuilder(
+    column: $table.creationDate,
+    builder: (column) => column,
+  );
+
+  $$StudySessionsTableAnnotationComposer get studySessionId {
+    final $$StudySessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.studySessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StudyForestTreesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StudyForestTreesTable,
+          StudyForestTreeRow,
+          $$StudyForestTreesTableFilterComposer,
+          $$StudyForestTreesTableOrderingComposer,
+          $$StudyForestTreesTableAnnotationComposer,
+          $$StudyForestTreesTableCreateCompanionBuilder,
+          $$StudyForestTreesTableUpdateCompanionBuilder,
+          (StudyForestTreeRow, $$StudyForestTreesTableReferences),
+          StudyForestTreeRow,
+          PrefetchHooks Function({bool studySessionId})
+        > {
+  $$StudyForestTreesTableTableManager(
+    _$AppDatabase db,
+    $StudyForestTreesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudyForestTreesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StudyForestTreesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StudyForestTreesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String> treeAssetId = const Value.absent(),
+                Value<String> studySessionId = const Value.absent(),
+                Value<double> growthProgress = const Value.absent(),
+                Value<String> completionStatus = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<int> sessionDuration = const Value.absent(),
+                Value<DateTime> creationDate = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StudyForestTreesCompanion(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                treeAssetId: treeAssetId,
+                studySessionId: studySessionId,
+                growthProgress: growthProgress,
+                completionStatus: completionStatus,
+                subject: subject,
+                sessionDuration: sessionDuration,
+                creationDate: creationDate,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> ownerId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required String treeAssetId,
+                required String studySessionId,
+                Value<double> growthProgress = const Value.absent(),
+                Value<String> completionStatus = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<int> sessionDuration = const Value.absent(),
+                required DateTime creationDate,
+                Value<int> rowid = const Value.absent(),
+              }) => StudyForestTreesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                treeAssetId: treeAssetId,
+                studySessionId: studySessionId,
+                growthProgress: growthProgress,
+                completionStatus: completionStatus,
+                subject: subject,
+                sessionDuration: sessionDuration,
+                creationDate: creationDate,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StudyForestTreesTable, StudyForestTreeRow>(
+                    table,
+                  ),
+                  $$StudyForestTreesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({studySessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (studySessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.studySessionId,
+                                referencedTable:
+                                    $$StudyForestTreesTableReferences
+                                        ._studySessionIdTable(db),
+                                referencedColumn:
+                                    $$StudyForestTreesTableReferences
+                                        ._studySessionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StudyForestTreesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StudyForestTreesTable,
+      StudyForestTreeRow,
+      $$StudyForestTreesTableFilterComposer,
+      $$StudyForestTreesTableOrderingComposer,
+      $$StudyForestTreesTableAnnotationComposer,
+      $$StudyForestTreesTableCreateCompanionBuilder,
+      $$StudyForestTreesTableUpdateCompanionBuilder,
+      (StudyForestTreeRow, $$StudyForestTreesTableReferences),
+      StudyForestTreeRow,
+      PrefetchHooks Function({bool studySessionId})
     >;
 typedef $$AudioFavoritesTableCreateCompanionBuilder =
     AudioFavoritesCompanion Function({
@@ -50940,6 +52343,8 @@ class $AppDatabaseManager {
       $$StudyPausesTableTableManager(_db, _db.studyPauses);
   $$StudyPreferencesTableTableManager get studyPreferences =>
       $$StudyPreferencesTableTableManager(_db, _db.studyPreferences);
+  $$StudyForestTreesTableTableManager get studyForestTrees =>
+      $$StudyForestTreesTableTableManager(_db, _db.studyForestTrees);
   $$AudioFavoritesTableTableManager get audioFavorites =>
       $$AudioFavoritesTableTableManager(_db, _db.audioFavorites);
   $$AudioPlaybackHistoryTableTableManager get audioPlaybackHistory =>

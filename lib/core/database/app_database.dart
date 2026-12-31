@@ -39,6 +39,9 @@ class DatabaseSummary {
 /// - v9: Quran Intelligence & Dynamic Memorization (`quran_sessions`,
 ///   `quran_revision_history`, `quran_preferences`, plus additive mastery &
 ///   adaptive scheduling columns on `quran_progress`).
+/// - v10: Persistent Study Forest GLB trees (`study_forest_trees`) linking
+///   real exported `.glb` assets to active, interrupted, and completed study
+///   sessions.
 @DriftDatabase(
   tables: [
     LifeAreas,
@@ -55,6 +58,7 @@ class DatabaseSummary {
     StudySessions,
     StudyPauses,
     StudyPreferences,
+    StudyForestTrees,
     AudioFavorites,
     AudioPlaybackHistory,
     AudioPreferences,
@@ -86,7 +90,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -187,6 +191,55 @@ class AppDatabase extends _$AppDatabase {
           'started_at = created_at, '
           "completed_at = CASE WHEN status = 'memorized' THEN updated_at ELSE NULL END",
         );
+      }
+      if (from < 10) {
+        await m.createTable(studyForestTrees);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_study_forest_trees_session_id '
+          'ON study_forest_trees (study_session_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_study_forest_trees_status '
+          'ON study_forest_trees (completion_status)',
+        );
+        // Backfill existing study sessions into study_forest_trees so
+        // completed/interrupted history appears immediately with deterministic
+        // exported GLB tree asset IDs.
+        await customStatement('''
+          INSERT OR IGNORE INTO study_forest_trees (
+            id, tree_asset_id, study_session_id, growth_progress,
+            completion_status, subject, session_duration, creation_date,
+            created_at, updated_at, sync_status
+          )
+          SELECT
+            'tree-' || id,
+            CASE (ABS(LENGTH(id) + COALESCE(actual_study_seconds, 0)) % 6)
+              WHEN 0 THEN 'oak_spring'
+              WHEN 1 THEN 'pine_night'
+              WHEN 2 THEN 'cypress_spring'
+              WHEN 3 THEN 'willow_night'
+              WHEN 4 THEN 'oak_autumn'
+              ELSE 'oak_blossom'
+            END,
+            id,
+            MIN(1.0, MAX(0.06, 0.08 + 0.92 * MIN(1.0, CAST(CASE WHEN actual_study_seconds > 0 THEN actual_study_seconds ELSE duration_minutes * 60 END AS REAL) / 7200.0))),
+            CASE status
+              WHEN 'completed' THEN 'completed'
+              WHEN 'running' THEN 'active'
+              WHEN 'paused' THEN 'interrupted'
+              WHEN 'break_short' THEN 'active'
+              WHEN 'break_long' THEN 'active'
+              ELSE 'interrupted'
+            END,
+            COALESCE(NULLIF(TRIM(subject), ''), 'General'),
+            CASE WHEN actual_study_seconds > 0 THEN actual_study_seconds ELSE duration_minutes * 60 END,
+            started_at,
+            created_at,
+            updated_at,
+            'pending'
+          FROM study_sessions
+          WHERE deleted_at IS NULL
+        ''');
       }
     },
     beforeOpen: (OpeningDetails details) async {
@@ -306,6 +359,7 @@ class AppDatabase extends _$AppDatabase {
       'study_sessions': 'study_sessions',
       'study_pauses': 'study_pauses',
       'study_preferences': 'study_preferences',
+      'study_forest_trees': 'study_forest_trees',
       'audio_favorites': 'audio_favorites',
       'audio_playback_history': 'audio_playback_history',
       'audio_preferences': 'audio_preferences',

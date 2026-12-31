@@ -11,6 +11,7 @@ import '../domain/focus_forest_port.dart';
 import '../domain/study_models.dart';
 import '../domain/study_timer_math.dart';
 import 'drift_study_center_repository.dart';
+import 'study_forest_repository.dart';
 
 final studyCenterRepositoryProvider =
     Provider<DriftStudyCenterRepository>((ref) {
@@ -169,9 +170,47 @@ class StudyTimerState {
 class StudyTimerController extends Notifier<StudyTimerState> {
   Timer? _ticker;
   bool _transitioning = false;
+  int _lastTreePersistSeconds = -1;
 
   DriftStudyCenterRepository get _repo =>
       ref.read(studyCenterRepositoryProvider);
+
+  StudyForestRepository get _forestRepo =>
+      ref.read(studyForestRepositoryProvider);
+
+  double _growthForSeconds(int seconds) {
+    if (seconds <= 0) return 0.06;
+    final ratio = (seconds / 7200.0).clamp(0.0, 1.0);
+    return (0.08 + 0.92 * ratio).clamp(0.08, 1.0);
+  }
+
+  Future<void> _syncTree({
+    required StudyCenterSession session,
+    required DateTime nowUtc,
+    TreeCompletionStatus? overrideStatus,
+  }) async {
+    final seconds = StudyTimerMath.liveStudySeconds(session, nowUtc);
+    final status = overrideStatus ??
+        (session.status == StudySessionStatus.completed
+            ? TreeCompletionStatus.completed
+            : (session.status == StudySessionStatus.active ||
+                    session.status.isBreak)
+                ? TreeCompletionStatus.active
+                : TreeCompletionStatus.interrupted);
+    try {
+      await _forestRepo.upsertSessionTree(
+        studySessionId: session.id,
+        subject: session.subject,
+        sessionDurationSeconds: seconds,
+        growthProgress: _growthForSeconds(seconds),
+        status: status,
+        nowUtc: nowUtc,
+      );
+      _lastTreePersistSeconds = seconds;
+    } catch (e) {
+      debugPrint('Study forest sync ignored: $e');
+    }
+  }
 
   DateTime _now() => ref.read(clockProvider).nowUtc();
 
@@ -193,9 +232,15 @@ class StudyTimerController extends Notifier<StudyTimerState> {
       final now = _now();
       if (existing == null) {
         _stopTicker();
+        await _forestRepo.markStaleActiveAsInterrupted(nowUtc: now);
         state = state.copyWith(clearSession: true, nowUtc: now, clearError: true);
         return;
       }
+      await _forestRepo.markStaleActiveAsInterrupted(
+        keepSessionId: existing.id,
+        nowUtc: now,
+      );
+      await _syncTree(session: existing, nowUtc: now);
 
       if (StudyTimerMath.isPomodoroPhaseDue(existing, now)) {
         final overdue =
@@ -270,6 +315,11 @@ class StudyTimerController extends Notifier<StudyTimerState> {
         await _repo.savePreferences(defaultMode: mode, nowUtc: now);
       }
       state = state.copyWith(session: session, nowUtc: now, isBusy: false);
+      await _syncTree(
+        session: session,
+        nowUtc: now,
+        overrideStatus: TreeCompletionStatus.active,
+      );
       _syncTicker();
     } catch (e) {
       state = state.copyWith(
@@ -287,6 +337,13 @@ class StudyTimerController extends Notifier<StudyTimerState> {
       final now = _now();
       final updated = await _repo.pauseSession(sessionId: s.id, nowUtc: now);
       state = state.copyWith(session: updated, nowUtc: now, isBusy: false);
+      if (updated != null) {
+        await _syncTree(
+          session: updated,
+          nowUtc: now,
+          overrideStatus: TreeCompletionStatus.interrupted,
+        );
+      }
       _syncTicker();
     } catch (e) {
       state = state.copyWith(
@@ -304,6 +361,13 @@ class StudyTimerController extends Notifier<StudyTimerState> {
       final now = _now();
       final updated = await _repo.resumeSession(sessionId: s.id, nowUtc: now);
       state = state.copyWith(session: updated, nowUtc: now, isBusy: false);
+      if (updated != null) {
+        await _syncTree(
+          session: updated,
+          nowUtc: now,
+          overrideStatus: TreeCompletionStatus.active,
+        );
+      }
       _syncTicker();
     } catch (e) {
       state = state.copyWith(
@@ -349,6 +413,13 @@ class StudyTimerController extends Notifier<StudyTimerState> {
         notes: notes,
         nowUtc: now,
       );
+      if (completed != null) {
+        await _syncTree(
+          session: completed,
+          nowUtc: now,
+          overrideStatus: TreeCompletionStatus.completed,
+        );
+      }
       _stopTicker();
       state = state.copyWith(clearSession: true, nowUtc: now, isBusy: false);
       return completed;
@@ -367,6 +438,12 @@ class StudyTimerController extends Notifier<StudyTimerState> {
     state = state.copyWith(isBusy: true, clearError: true, clearNotice: true);
     try {
       final now = _now();
+      // Preserve partially grown tree before closing out the session.
+      await _syncTree(
+        session: s,
+        nowUtc: now,
+        overrideStatus: TreeCompletionStatus.interrupted,
+      );
       await _repo.cancelSession(sessionId: s.id, nowUtc: now);
       _stopTicker();
       state = state.copyWith(clearSession: true, nowUtc: now, isBusy: false);
@@ -453,6 +530,10 @@ class StudyTimerController extends Notifier<StudyTimerState> {
         _transitioning = false;
       }
       return;
+    }
+    final liveSeconds = StudyTimerMath.liveStudySeconds(s, now);
+    if (liveSeconds >= 0 && (liveSeconds - _lastTreePersistSeconds).abs() >= 15) {
+      unawaited(_syncTree(session: s, nowUtc: now));
     }
     state = state.copyWith(nowUtc: now);
   }

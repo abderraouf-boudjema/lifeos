@@ -79,6 +79,7 @@ flutter:
     - assets/images/
     - assets/fonts/
     - assets/data/
+    - assets/models/trees/
     - assets/audio/
     - assets/audio/lofi/
     - assets/audio/nature/

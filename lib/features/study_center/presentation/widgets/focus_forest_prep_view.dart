@@ -4,18 +4,14 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/lifeos_widgets.dart';
-import '../../data/study_center_providers.dart';
+import '../../data/study_forest_repository.dart';
 import '../../domain/focus_forest_port.dart';
-import '../../domain/focus_tree_3d.dart';
-import '../../domain/forest_style_tree.dart';
-import '../../domain/study_models.dart';
 import '../../domain/study_timer_math.dart';
-import 'focus_tree_3d_widget.dart';
+import 'glb_tree_3d_renderer.dart';
 
-/// Interactive 3D Focus Forest driven directly by completed study sessions.
-///
-/// Strictly read-only and decoupled from the timer engine and Drift writes:
-/// a rendering error here can never affect study tracking.
+/// Interactive 3D Study Forest backed strictly by persisted
+/// `study_forest_trees` rows and the real exported `.glb` models in
+/// `assets/models/trees/`.
 class FocusForestPrepView extends ConsumerStatefulWidget {
   const FocusForestPrepView({super.key, required this.onStartStudy});
 
@@ -32,17 +28,28 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
   @override
   Widget build(BuildContext context) {
     final surfaces = LifeOsSurfaceColors.of(context);
-    final forest = ref.watch(focusForestStateProvider);
-    final placedTrees = Tree3DGenerator.layoutForest(
-      forest.trees,
-      maxVisibleTrees: 42,
+    final completedTrees =
+        ref.watch(completedForestTreesProvider).value ?? const [];
+    final interruptedTrees =
+        ref.watch(interruptedForestTreesProvider).value ?? const [];
+
+    final placedTrees = layoutGlbForest(completedTrees, maxVisible: 28);
+    final totalSeconds = completedTrees.fold<int>(
+      0,
+      (sum, t) => sum + t.sessionDuration,
     );
 
-    final selectedTree = _selectedSessionId != null
-        ? forest.trees
-            .where((t) => t.sessionId == _selectedSessionId)
-            .firstOrNull
-        : null;
+    final stageCounts = <ForestGrowthStage, int>{};
+    for (final t in completedTrees) {
+      final st = ForestGrowthStage.forDurationSeconds(t.sessionDuration);
+      stageCounts[st] = (stageCounts[st] ?? 0) + 1;
+    }
+
+    final selectedTree = _selectedSessionId == null
+        ? null
+        : [...completedTrees, ...interruptedTrees]
+            .where((t) => t.studySessionId == _selectedSessionId)
+            .firstOrNull;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -57,7 +64,6 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
             LifeOsTokens.spaceXl,
           ),
           children: [
-            // Header strip
             Wrap(
               spacing: LifeOsTokens.spaceMd,
               runSpacing: LifeOsTokens.spaceSm,
@@ -77,7 +83,7 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'INTERACTIVE 3D FOCUS FOREST',
+                          '3D STUDY FOREST · GLB MODELS',
                           style: LifeOsTokens.sectionOverline(
                             color: LifeOsTokens.success,
                             size: 10,
@@ -87,9 +93,9 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      forest.totalTrees == 0
+                      completedTrees.isEmpty
                           ? 'Plant your first 3D tree with a focus session'
-                          : '${forest.totalTrees} ${forest.totalTrees == 1 ? 'tree' : 'trees'} · ${StudyTimerMath.formatCompact(forest.totalStudySeconds)} focused',
+                          : '${completedTrees.length} ${completedTrees.length == 1 ? 'tree' : 'trees'} · ${StudyTimerMath.formatCompact(totalSeconds)} focused',
                       style: LifeOsTokens.heading1(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -107,39 +113,31 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
             ),
             const SizedBox(height: LifeOsTokens.spaceMd),
 
-            // Interactive 3D Island Canvas (or preview sprout if empty)
             if (placedTrees.isEmpty)
-              LiveGrowingTreePanel(
-                seedKey: 'first-tree-preview',
-                studySeconds: 600,
-                targetSeconds: 7200,
-                accentColor: LifeOsTokens.success,
-                isActive: false,
-                isPaused: false,
-                isBreak: false,
+              GlbSingleTreeView(
+                treeAssetId: 'oak_spring',
+                growthProgress: 0.72,
                 height: isCompact ? 300 : 380,
               )
             else
-              FocusForest3DCanvas(
+              GlbForestSceneCanvas(
                 placedTrees: placedTrees,
                 selectedSessionId: _selectedSessionId,
                 height: isCompact ? 320 : 420,
-                onSelectTree: (snap) {
-                  setState(() => _selectedSessionId = snap?.sessionId);
-                },
+                onSelectTree: (tree) =>
+                    setState(() => _selectedSessionId = tree?.studySessionId),
               ),
 
-            // Selected tree detail card
             if (selectedTree != null) ...[
               const SizedBox(height: LifeOsTokens.spaceMd),
               Builder(
                 builder: (context) {
-                  final speciesLabel = ForestStyleSpecies.forSessionId(
-                    selectedTree.sessionId,
-                  ).label;
-                  final color = parseHexColor(selectedTree.colorHex);
+                  final asset = selectedTree.asset;
+                  final stage = ForestGrowthStage.forDurationSeconds(
+                    selectedTree.sessionDuration,
+                  );
                   return ElevatedCard(
-                    borderColor: color.withValues(alpha: 0.45),
+                    borderColor: asset.accentColor.withValues(alpha: 0.45),
                     padding: const EdgeInsetsDirectional.all(16),
                     child: Wrap(
                       spacing: LifeOsTokens.spaceLg,
@@ -154,7 +152,7 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                               width: 12,
                               height: 12,
                               decoration: BoxDecoration(
-                                color: color,
+                                color: asset.accentColor,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -163,11 +161,11 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '$speciesLabel · ${selectedTree.stage.label}',
+                                  '${asset.label} · ${stage.label} (${(selectedTree.growthProgress * 100).round()}%)',
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
                                 Text(
-                                  '${selectedTree.subjectName} · ${DateFormat('MMM d, y · HH:mm').format(selectedTree.plantedAt.toLocal())}',
+                                  '${selectedTree.subject} · ${selectedTree.completionStatus.dbValue} · ${DateFormat('MMM d, y · HH:mm').format(selectedTree.creationDate.toLocal())}',
                                   style: LifeOsTokens.caption(
                                     color: surfaces.textMuted,
                                   ),
@@ -181,10 +179,10 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                           children: [
                             Text(
                               StudyTimerMath.formatCompact(
-                                selectedTree.studySeconds,
+                                selectedTree.sessionDuration,
                               ),
                               style: LifeOsTokens.numeric(
-                                color: color,
+                                color: asset.accentColor,
                                 size: 18,
                               ),
                             ),
@@ -206,9 +204,36 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
               ),
             ],
 
+            if (interruptedTrees.isNotEmpty) ...[
+              const SizedBox(height: LifeOsTokens.spaceMd),
+              DashboardCard(
+                title: 'Interrupted / Partially Grown',
+                subtitle: 'Saved progress preserved across restarts',
+                icon: LifeOsIcons.pause,
+                iconColor: LifeOsTokens.warning,
+                child: Column(
+                  children: [
+                    for (int i = 0; i < interruptedTrees.length; i++) ...[
+                      if (i > 0) Divider(height: 1, color: surfaces.subtleBorder),
+                      _TreeListRow(
+                        tree: interruptedTrees[i],
+                        isSelected: interruptedTrees[i].studySessionId ==
+                            _selectedSessionId,
+                        onTap: () => setState(
+                          () => _selectedSessionId =
+                              interruptedTrees[i].studySessionId,
+                        ),
+                        trailingLabel:
+                            '${(interruptedTrees[i].growthProgress * 100).round()}%',
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+
             const SizedBox(height: LifeOsTokens.spaceMd),
 
-            // Growth stage counters
             Wrap(
               spacing: LifeOsTokens.spaceSm,
               runSpacing: LifeOsTokens.spaceSm,
@@ -229,7 +254,7 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${forest.stageCounts[stage] ?? 0}',
+                          '${stageCounts[stage] ?? 0}',
                           style: LifeOsTokens.numeric(
                             color: Theme.of(context).colorScheme.onSurface,
                             size: 16,
@@ -251,109 +276,44 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
 
             const SizedBox(height: LifeOsTokens.spaceMd),
 
-            // Interactive canopy list
             DashboardCard(
               title: 'Planted Trees',
-              subtitle: forest.trees.length > 42
-                  ? 'Showing newest 42 trees on island · ${forest.trees.length} total'
-                  : 'Click any row to highlight it in 3D',
+              subtitle: completedTrees.length > 28
+                  ? 'Showing newest 28 trees on island · ${completedTrees.length} total'
+                  : 'Click any row to highlight its GLB model in 3D',
               icon: LifeOsIcons.layers,
               iconColor: LifeOsTokens.success,
-              child: forest.trees.isEmpty
+              child: completedTrees.isEmpty
                   ? EmptyState(
                       icon: LifeOsIcons.sparkles,
                       iconColor: LifeOsTokens.success,
                       title: 'No planted trees yet',
                       subtitle:
-                          'Every completed study session grows a unique 3D oak, pine, cypress, or willow.',
+                          'Every completed study session plants its exported GLB oak, pine, cypress, or willow permanently.',
                       actionLabel: 'Start Study',
                       onAction: widget.onStartStudy,
                     )
                   : Column(
                       children: [
                         for (int i = 0;
-                            i < (forest.trees.length > 20 ? 20 : forest.trees.length);
+                            i < (completedTrees.length > 20 ? 20 : completedTrees.length);
                             i++) ...[
                           if (i > 0)
                             Divider(height: 1, color: surfaces.subtleBorder),
-                          Builder(
-                            builder: (context) {
-                              final tree = forest.trees[i];
-                              final speciesLabel =
-                                  ForestStyleSpecies.forSessionId(
-                                tree.sessionId,
-                              ).label;
-                              final color = parseHexColor(tree.colorHex);
-                              final isSelected =
-                                  tree.sessionId == _selectedSessionId;
-                              return InkWell(
-                                onTap: () => setState(
-                                  () => _selectedSessionId =
-                                      isSelected ? null : tree.sessionId,
-                                ),
-                                borderRadius: LifeOsTokens.borderRadius(
-                                  LifeOsTokens.radiusSm,
-                                ),
-                                child: Container(
-                                  color: isSelected
-                                      ? color.withValues(alpha: 0.10)
-                                      : Colors.transparent,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                    horizontal: 6,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 10,
-                                        height: 10,
-                                        decoration: BoxDecoration(
-                                          color: color,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '$speciesLabel · ${tree.stage.label} — ${tree.subjectName}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleSmall,
-                                            ),
-                                            Text(
-                                              DateFormat('MMM d, y · HH:mm')
-                                                  .format(
-                                                tree.plantedAt.toLocal(),
-                                              ),
-                                              style: LifeOsTokens.caption(
-                                                color: surfaces.textMuted,
-                                                size: 11,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Text(
-                                        StudyTimerMath.formatCompact(
-                                          tree.studySeconds,
-                                        ),
-                                        style: LifeOsTokens.numeric(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                          size: 13,
-                                          weight: LifeOsTokens.weightMedium,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                          _TreeListRow(
+                            tree: completedTrees[i],
+                            isSelected: completedTrees[i].studySessionId ==
+                                _selectedSessionId,
+                            onTap: () => setState(
+                              () => _selectedSessionId =
+                                  completedTrees[i].studySessionId ==
+                                          _selectedSessionId
+                                      ? null
+                                      : completedTrees[i].studySessionId,
+                            ),
+                            trailingLabel: StudyTimerMath.formatCompact(
+                              completedTrees[i].sessionDuration,
+                            ),
                           ),
                         ],
                       ],
@@ -362,6 +322,76 @@ class _FocusForestPrepViewState extends ConsumerState<FocusForestPrepView> {
           ],
         );
       },
+    );
+  }
+}
+
+class _TreeListRow extends StatelessWidget {
+  const _TreeListRow({
+    required this.tree,
+    required this.isSelected,
+    required this.onTap,
+    required this.trailingLabel,
+  });
+
+  final PersistedForestTree tree;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final String trailingLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = tree.asset;
+    final stage = ForestGrowthStage.forDurationSeconds(tree.sessionDuration);
+    final surfaces = LifeOsSurfaceColors.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: LifeOsTokens.borderRadius(LifeOsTokens.radiusSm),
+      child: Container(
+        color: isSelected
+            ? asset.accentColor.withValues(alpha: 0.1)
+            : Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        child: Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: asset.accentColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${asset.label} · ${stage.label} — ${tree.subject}',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Text(
+                    '${tree.treeAssetId}.glb · ${DateFormat('MMM d, y · HH:mm').format(tree.creationDate.toLocal())}',
+                    style: LifeOsTokens.caption(
+                      color: surfaces.textMuted,
+                      size: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              trailingLabel,
+              style: LifeOsTokens.numeric(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 13,
+                weight: LifeOsTokens.weightMedium,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
