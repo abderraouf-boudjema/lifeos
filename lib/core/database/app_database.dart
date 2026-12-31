@@ -1,0 +1,309 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import 'tables/tables.dart';
+
+part 'app_database.g.dart';
+
+/// Snapshot of local database health and row counts for diagnostics.
+class DatabaseSummary {
+  const DatabaseSummary({
+    required this.schemaVersion,
+    required this.tableCounts,
+  });
+
+  final int schemaVersion;
+  final Map<String, int> tableCounts;
+
+  int get totalRecords =>
+      tableCounts.values.fold<int>(0, (sum, count) => sum + count);
+}
+
+/// Core SQLite database powered by Drift (offline-first, local storage).
+///
+/// Current schema version: 7.
+/// - v1: Normalized tables with UUID v4 PKs, UTC timestamps, soft deletes,
+///   and sync metadata reserved for Phase 6.
+/// - v2: SQLite triggers enforcing Goal Locking and append-only immutability
+///   for `goal_versions` and `audit_logs`.
+/// - v3: Private local `prayer_logs` and `prayer_settings` tables.
+/// - v4: Academic, Quran, and private local-only Health tables.
+/// - v5: Study Center (`study_subjects`, `study_pauses`, `study_preferences`,
+///   and additive timestamp-tracking columns on `study_sessions`).
+/// - v6: Obsidian/Zettelkasten Academic Vault (`academic_notes`,
+///   `academic_note_links`).
+/// - v7: Ambient Audio (`audio_favorites`, `audio_playback_history`,
+///   `audio_preferences`).
+@DriftDatabase(
+  tables: [
+    LifeAreas,
+    Goals,
+    GoalMetrics,
+    GoalVersions,
+    GoalChangeRequests,
+    Projects,
+    Tasks,
+    Habits,
+    HabitLogs,
+    CalendarEvents,
+    StudySubjects,
+    StudySessions,
+    StudyPauses,
+    StudyPreferences,
+    AudioFavorites,
+    AudioPlaybackHistory,
+    AudioPreferences,
+    MonthlyReviews,
+    AuditLogs,
+    SyncOutbox,
+    PrayerLogs,
+    PrayerSettings,
+    AcademicSubjects,
+    AcademicResources,
+    StudyPlans,
+    AcademicNotes,
+    AcademicNoteLinks,
+    QuranProgress,
+    QuranRevisionLogs,
+    QuranTargets,
+    QuranReadingLogs,
+    HealthAppointments,
+    HealthMedications,
+    HealthRecords,
+    HealthTasks,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
+
+  @override
+  int get schemaVersion => 7;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (Migrator m) async {
+      await m.createAll();
+      await installGoalLockingTriggers();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      // Explicit incremental migrations; never silently drop user data.
+      if (from < 2) {
+        await installGoalLockingTriggers();
+      }
+      if (from < 3) {
+        await m.createTable(prayerLogs);
+        await m.createTable(prayerSettings);
+      }
+      if (from < 4) {
+        await m.createTable(academicSubjects);
+        await m.createTable(academicResources);
+        await m.createTable(studyPlans);
+        await m.createTable(quranProgress);
+        await m.createTable(quranRevisionLogs);
+        await m.createTable(quranTargets);
+        await m.createTable(quranReadingLogs);
+        await m.createTable(healthAppointments);
+        await m.createTable(healthMedications);
+        await m.createTable(healthRecords);
+        await m.createTable(healthTasks);
+      }
+      if (from < 5) {
+        await m.createTable(studySubjects);
+        await m.addColumn(studySessions, studySessions.subjectId);
+        await m.addColumn(studySessions, studySessions.timerMode);
+        await m.addColumn(studySessions, studySessions.status);
+        await m.addColumn(studySessions, studySessions.actualStudySeconds);
+        await m.addColumn(studySessions, studySessions.breakSeconds);
+        await m.addColumn(studySessions, studySessions.pomodoroRound);
+        await m.addColumn(studySessions, studySessions.completedRounds);
+        await m.addColumn(studySessions, studySessions.phaseStartedAt);
+        await m.addColumn(studySessions, studySessions.plannedPhaseSeconds);
+        await m.createTable(studyPauses);
+        await m.createTable(studyPreferences);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_study_sessions_status '
+          'ON study_sessions (status)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_study_sessions_subject_id '
+          'ON study_sessions (subject_id)',
+        );
+        // Backfill actualStudySeconds from legacy durationMinutes safely.
+        await customStatement(
+          'UPDATE study_sessions '
+          'SET actual_study_seconds = duration_minutes * 60 '
+          'WHERE actual_study_seconds = 0 AND duration_minutes > 0',
+        );
+      }
+      if (from < 6) {
+        await m.createTable(academicNotes);
+        await m.createTable(academicNoteLinks);
+      }
+      if (from < 7) {
+        await m.createTable(audioFavorites);
+        await m.createTable(audioPlaybackHistory);
+        await m.createTable(audioPreferences);
+      }
+    },
+    beforeOpen: (OpeningDetails details) async {
+      // Enforce relational integrity on every connection.
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  /// Database-level defense-in-depth enforcing the Goal Locking Engine even
+  /// if raw SQL attempts to bypass repository or domain service guards.
+  Future<void> installGoalLockingTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_goals_lock_update
+      BEFORE UPDATE ON goals
+      WHEN OLD.is_locked = 1
+        AND NEW.current_version != OLD.current_version + 1
+        AND (
+          NEW.title != OLD.title
+          OR NEW.description != OLD.description
+          OR NEW.rationale != OLD.rationale
+          OR NEW.target_date IS NOT OLD.target_date
+          OR NEW.life_area_id IS NOT OLD.life_area_id
+          OR NEW.status != OLD.status
+          OR NEW.is_locked != OLD.is_locked
+          OR NEW.deleted_at IS NOT OLD.deleted_at
+        )
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Strategic goal is locked: submit a change request or documented emergency exception.'
+        );
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_goals_no_hard_delete
+      BEFORE DELETE ON goals
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Strategic goals cannot be hard-deleted; archive via change request.'
+        );
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_goal_versions_no_update
+      BEFORE UPDATE ON goal_versions
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Goal version history is append-only and immutable.'
+        );
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_goal_versions_no_delete
+      BEFORE DELETE ON goal_versions
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Goal version history is append-only and immutable.'
+        );
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_update
+      BEFORE UPDATE ON audit_logs
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Audit logs are append-only and immutable.'
+        );
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_delete
+      BEFORE DELETE ON audit_logs
+      BEGIN
+        SELECT RAISE(
+          ABORT,
+          'Audit logs are append-only and immutable.'
+        );
+      END;
+    ''');
+  }
+
+  /// Used exclusively inside atomic backup-restore transactions before
+  /// immediately calling [installGoalLockingTriggers].
+  Future<void> dropGoalLockingTriggersForRestore() async {
+    await customStatement('DROP TRIGGER IF EXISTS trg_goals_lock_update');
+    await customStatement('DROP TRIGGER IF EXISTS trg_goals_no_hard_delete');
+    await customStatement('DROP TRIGGER IF EXISTS trg_goal_versions_no_update');
+    await customStatement('DROP TRIGGER IF EXISTS trg_goal_versions_no_delete');
+    await customStatement('DROP TRIGGER IF EXISTS trg_audit_logs_no_update');
+    await customStatement('DROP TRIGGER IF EXISTS trg_audit_logs_no_delete');
+  }
+
+  /// Queries live row counts across all schema tables (excluding soft-deleted
+  /// rows where applicable).
+  Future<DatabaseSummary> loadSummary() async {
+    final tables = <String, String>{
+      'life_areas': 'life_areas',
+      'goals': 'goals',
+      'goal_metrics': 'goal_metrics',
+      'goal_versions': 'goal_versions',
+      'goal_change_requests': 'goal_change_requests',
+      'projects': 'projects',
+      'tasks': 'tasks',
+      'habits': 'habits',
+      'habit_logs': 'habit_logs',
+      'calendar_events': 'calendar_events',
+      'study_subjects': 'study_subjects',
+      'study_sessions': 'study_sessions',
+      'study_pauses': 'study_pauses',
+      'study_preferences': 'study_preferences',
+      'audio_favorites': 'audio_favorites',
+      'audio_playback_history': 'audio_playback_history',
+      'audio_preferences': 'audio_preferences',
+      'monthly_reviews': 'monthly_reviews',
+      'audit_logs': 'audit_logs',
+      'sync_outbox': 'sync_outbox',
+      'prayer_logs': 'prayer_logs',
+      'prayer_settings': 'prayer_settings',
+      'academic_subjects': 'academic_subjects',
+      'academic_resources': 'academic_resources',
+      'study_plans': 'study_plans',
+      'academic_notes': 'academic_notes',
+      'academic_note_links': 'academic_note_links',
+      'quran_progress': 'quran_progress',
+      'quran_revision_logs': 'quran_revision_logs',
+      'quran_targets': 'quran_targets',
+      'quran_reading_logs': 'quran_reading_logs',
+      'health_appointments': 'health_appointments',
+      'health_medications': 'health_medications',
+      'health_records': 'health_records',
+      'health_tasks': 'health_tasks',
+    };
+
+    final counts = <String, int>{};
+    for (final entry in tables.entries) {
+      final row = await customSelect(
+        'SELECT COUNT(*) AS row_count FROM ${entry.value} '
+        'WHERE deleted_at IS NULL',
+      ).getSingle();
+      counts[entry.key] = row.read<int>('row_count');
+    }
+
+    return DatabaseSummary(schemaVersion: schemaVersion, tableCounts: counts);
+  }
+
+  static QueryExecutor _openConnection() {
+    return driftDatabase(
+      name: 'lifeos_db',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    );
+  }
+}

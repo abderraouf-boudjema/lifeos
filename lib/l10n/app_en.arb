@@ -1,0 +1,72 @@
+{
+  "@@locale": "en",
+  "appName": "LifeOS",
+  "appTagline": "Stability over constant reinvention",
+  "navGroupCore": "Core",
+  "navGroupModules": "Modules",
+  "navGroupGovernance": "Governance",
+  "navDashboard": "Dashboard",
+  "navGoals": "Goals",
+  "navTasks": "Tasks",
+  "navCalendar": "Calendar",
+  "navHabits": "Habits",
+  "navProjects": "Projects",
+  "navStudyCenter": "Study Center",
+  "navAmbientAudio": "Ambient Audio",
+  "navAcademic": "Academic",
+  "navQuran": "Quran",
+  "navPrayer": "Prayer",
+  "navHealth": "Health",
+  "navReviews": "Monthly Review",
+  "navSettings": "Settings",
+  "navMore": "More",
+  "dashboardTitle": "Dashboard",
+  "dashboardSubtitle": "Foundation shell active — offline-first local database ready.",
+  "dashboardPhilosophyTitle": "Core Principle",
+  "dashboardPhilosophyBody": "Strategic goals stay locked until reviewed monthly. Daily tasks remain flexible. Emergency health and safety changes always remain accessible.",
+  "dashboardDatabaseTitle": "Local Database",
+  "dashboardSchemaVersion": "Schema version {version}",
+  "@dashboardSchemaVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTotalRecords": "{count} records stored locally",
+  "@dashboardTotalRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDatabaseError": "Unable to read local database status.",
+  "dashboardRoadmapTitle": "Build Roadmap",
+  "phaseStatusActive": "In Progress",
+  "phaseStatusPlanned": "Planned",
+  "plannedModuleBadge": "Scheduled for Phase {phase}",
+  "@plannedModuleBadge": {
+    "placeholders": {
+      "phase": {
+        "type": "int"
+      }
+    }
+  },
+  "plannedModuleNotice": "This module is intentionally not implemented yet in Phase 1 (Foundation). No placeholder data is shown.",
+  "settingsTitle": "Settings",
+  "settingsAppearanceSection": "Appearance",
+  "settingsThemeMode": "Theme mode",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsPrivacySection": "Privacy & Storage",
+  "settingsPrivacyTitle": "Offline-first & private by default",
+  "settingsPrivacyBody": "No mandatory account, no external analytics, and all data — including future health records — stays local on this device.",
+  "settingsLocalizationSection": "Language & Layout",
+  "settingsLanguageLabel": "Language",
+  "settingsLanguageValue": "English (LTR) — RTL architecture ready for future Arabic support",
+  "settingsDatabaseSection": "Database Diagnostics",
+  "settingsTableCounts": "Table row counts",
+  "retry": "Retry"
+}
