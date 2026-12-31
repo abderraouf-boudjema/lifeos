@@ -1,746 +1,1020 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/services/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../ambient_audio/data/ambient_audio_controller.dart';
+import '../../ambient_audio/domain/audio_models.dart';
 import '../data/quran_repository.dart';
+import '../domain/quran_intelligence.dart';
 import '../domain/quran_models.dart';
+import 'widgets/quran_map_view.dart';
+import 'widgets/quran_memorization_view.dart';
+import 'widgets/quran_sessions_analytics_view.dart';
+import 'widgets/quran_visual_tokens.dart';
 
-class QuranScreen extends ConsumerWidget {
+/// **LifeOS — Quran Intelligence & Dynamic Memorization System**
+///
+/// Five-tab Command Center backed strictly by real Drift records and verified
+/// Madinah Mushaf (Hafs 'an 'Asim) structural metadata.
+class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final progressCount = ref.watch(quranProgressProvider).value?.length ?? 0;
+  ConsumerState<QuranScreen> createState() => _QuranScreenState();
+}
 
-    return DefaultTabController(
-      length: 4,
-      child: Align(
-        alignment: AlignmentDirectional.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: LifeOsTokens.maxContentWidth,
+class _QuranScreenState extends ConsumerState<QuranScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+  QuranMapTarget? _mapTarget;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 5, vsync: this);
+  }
+
+  void _openMapTarget(QuranMapTarget target) {
+    setState(() => _mapTarget = target);
+    _tabController.animateTo(1);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _playSurahAudio(int surahNumber) {
+    final catalog = ref.read(audioCatalogProvider);
+    final quranTracks = catalog
+        .where((t) => t.category == AudioCategory.quran)
+        .toList(growable: false);
+    final match = quranTracks
+        .where((t) => t.surahNumber == surahNumber)
+        .firstOrNull;
+    if (match == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Surah #$surahNumber audio is not in the local library yet.',
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  LifeOsTokens.spaceLg,
-                  LifeOsTokens.spaceLg,
-                  LifeOsTokens.spaceLg,
-                  LifeOsTokens.spaceMd,
-                ),
-                child: ModuleHeroBanner(
-                  assetPath: 'assets/images/quran_banner.jpg',
-                  overline: 'Module · Reflection',
-                  title: 'Quran',
-                  subtitle: AppLocalizations.of(context)
-                      .quranHeroSubtitle(progressCount),
-                  accentColor: LifeOsTokens.accentQuran,
-                ),
+        ),
+      );
+      return;
+    }
+    ref
+        .read(ambientAudioControllerProvider.notifier)
+        .playTrack(match, queue: quranTracks);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mushafAsync = ref.watch(quranReferenceProvider);
+    final passages = ref.watch(quranProgressProvider).value ?? const [];
+    final sessions = ref.watch(quranSessionsProvider).value ?? const [];
+    final revHistory =
+        ref.watch(quranRevisionHistoryProvider).value ?? const [];
+    final prefs =
+        ref.watch(quranPreferencesProvider).value ?? const QuranPreferencesData();
+    final snapshot = ref.watch(quranCoverageSnapshotProvider);
+
+    return Align(
+      alignment: AlignmentDirectional.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: LifeOsTokens.maxContentWidth,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                LifeOsTokens.spaceLg,
+                LifeOsTokens.spaceLg,
+                LifeOsTokens.spaceLg,
+                LifeOsTokens.spaceSm,
               ),
-              const Padding(
-                padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: LifeOsTokens.spaceLg,
-                ),
-                child: TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    Tab(text: 'Memorization'),
-                    Tab(text: 'Revisions'),
-                    Tab(text: 'Daily targets'),
-                    Tab(text: 'Reading history'),
-                  ],
-                ),
+              child: _CommandCenterHeader(
+                snapshot: snapshot,
+                passages: passages,
+                onAddPassage: () {
+                  final mushaf = mushafAsync.value;
+                  if (mushaf == null) return;
+                  showAddOrEditPassageDialog(
+                    context,
+                    mushaf: mushaf,
+                    existingPassages: passages,
+                  );
+                },
+                onLogSession: () {
+                  final mushaf = mushafAsync.value;
+                  if (mushaf == null) return;
+                  showLogQuranSessionDialog(
+                    context,
+                    mushaf: mushaf,
+                    passages: passages,
+                  );
+                },
+                onExploreMap: () => _tabController.animateTo(1),
               ),
-              const Expanded(
-                child: TabBarView(
-                  children: [
-                    _MemorizationTab(),
-                    _RevisionsTab(),
-                    _TargetsTab(),
-                    _ReadingTab(),
-                  ],
-                ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: LifeOsTokens.spaceLg,
               ),
-            ],
-          ),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: const [
+                  Tab(text: 'Overview'),
+                  Tab(text: 'Map'),
+                  Tab(text: 'Memorization'),
+                  Tab(text: 'Sessions'),
+                  Tab(text: 'Analytics'),
+                ],
+              ),
+            ),
+            Expanded(
+              child: mushafAsync.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(LifeOsTokens.spaceLg),
+                  child: LoadingSkeleton(height: 180),
+                ),
+                error: (e, _) => Center(
+                  child: Text('Unable to load Madinah Mushaf metadata: $e'),
+                ),
+                data: (mushaf) {
+                  final snap = snapshot ??
+                      QuranCoverageSnapshot.build(
+                        reference: mushaf,
+                        passages: passages,
+                        nowLocal: DateTime.now(),
+                      );
+                  return TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _OverviewTab(
+                        snapshot: snap,
+                        passages: passages,
+                        sessions: sessions,
+                        prefs: prefs,
+                        onOpenMap: () => _tabController.animateTo(1),
+                        onOpenMapTarget: _openMapTarget,
+                        onOpenMemorization: () => _tabController.animateTo(2),
+                        onOpenSessions: () => _tabController.animateTo(3),
+                      ),
+                      QuranMapView(
+                        snapshot: snap,
+                        passages: passages,
+                        onAddPassage: (surah, from, to) =>
+                            showAddOrEditPassageDialog(
+                          context,
+                          mushaf: mushaf,
+                          existingPassages: passages,
+                          initialSurah: surah,
+                          initialFrom: from,
+                          initialTo: to,
+                        ),
+                        onPlaySurahAudio: _playSurahAudio,
+                        initialTarget: _mapTarget,
+                        onTargetConsumed: () =>
+                            setState(() => _mapTarget = null),
+                      ),
+                      QuranMemorizationView(
+                        mushaf: mushaf,
+                        passages: passages,
+                        revisionHistory: revHistory,
+                        prefs: prefs,
+                      ),
+                      QuranSessionsView(
+                        mushaf: mushaf,
+                        passages: passages,
+                        sessions: sessions,
+                        onPlaySurahAudio: _playSurahAudio,
+                      ),
+                      QuranAnalyticsView(
+                        snapshot: snap,
+                        sessions: sessions,
+                        revisionHistory: revHistory,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _MemorizationTab extends ConsumerWidget {
-  const _MemorizationTab();
+class _CommandCenterHeader extends StatelessWidget {
+  const _CommandCenterHeader({
+    required this.snapshot,
+    required this.passages,
+    required this.onAddPassage,
+    required this.onLogSession,
+    required this.onExploreMap,
+  });
+
+  final QuranCoverageSnapshot? snapshot;
+  final List<QuranProgressItem> passages;
+  final VoidCallback onAddPassage;
+  final VoidCallback onLogSession;
+  final VoidCallback onExploreMap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final progressAsync = ref.watch(quranProgressProvider);
+  Widget build(BuildContext context) {
+    final surfaces = LifeOsSurfaceColors.of(context);
+    final tot = snapshot?.totalCoverage;
+    final pct = tot == null ? 0.0 : tot.memorizedFraction;
+    final memVerses = tot?.memorizedVerses ?? 0;
+    final nowLocal = DateTime.now();
+    final nextDue = _nextRevisionPassage(passages);
+    final focus = passages
+        .where(
+          (p) =>
+              p.masteryLevel == MasteryLevel.learning ||
+              p.masteryLevel == MasteryLevel.newPassage ||
+              p.masteryLevel == MasteryLevel.needsReinforcement,
+        )
+        .toList(growable: false)
+      ..sort((a, b) {
+        final c = a.surahNumber.compareTo(b.surahNumber);
+        return c != 0 ? c : a.ayahFrom.compareTo(b.ayahFrom);
+      });
+    final currentFocus = focus.firstOrNull;
+    final dueState = nextDue?.revisionStateAt(nowLocal);
+    final arabicFocus = currentFocus != null && snapshot != null
+        ? snapshot!.reference.surahByNumber(currentFocus.surahNumber).arabicName
+        : null;
 
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: PrimaryButton(
-            color: LifeOsTokens.accentQuran,
-            foregroundColor: LifeOsTokens.bgPrimary,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => const _AddProgressDialog(),
-            ),
-            icon: LifeOsIcons.add,
-            child: const Text('Add surah'),
+    return QuranGeometryBackdrop(
+      cellSize: 64,
+      opacity: 0.045,
+      borderRadius: LifeOsTokens.borderRadius(LifeOsTokens.radiusLg),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              QuranVisualTokens.emerald.withValues(alpha: 0.16),
+              QuranVisualTokens.turquoise.withValues(alpha: 0.06),
+              surfaces.cardBackground,
+            ],
+          ),
+          borderRadius: LifeOsTokens.borderRadius(LifeOsTokens.radiusLg),
+          border: Border.all(
+            color: QuranVisualTokens.emerald.withValues(alpha: 0.28),
           ),
         ),
-        const SizedBox(height: LifeOsTokens.spaceMd),
-        progressAsync.when(
-          data: (items) {
-            if (items.isEmpty) {
-              return ElevatedCard(
-                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
-                child: EmptyState(
-                  icon: LifeOsIcons.quran,
-                  iconColor: LifeOsTokens.accentQuran,
-                  title: 'No memorization records yet',
-                  subtitle:
-                      AppLocalizations.of(context).quranProgressEmptySubtitle,
-                ),
-              );
-            }
-            return Column(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: 18,
+              runSpacing: 14,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (int i = 0; i < items.length; i++) ...[
-                  if (i > 0) const SizedBox(height: LifeOsTokens.spaceSm),
-                  ElevatedCard(
-                    padding: const EdgeInsetsDirectional.all(
-                      LifeOsTokens.cardContentPadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${items[i].surahNumber}. ${items[i].surahName}',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 58,
+                      height: 58,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CircularProgressIndicator(
+                            value: pct.clamp(0.0, 1.0),
+                            strokeWidth: 5,
+                            backgroundColor: surfaces.cardElevated,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              QuranVisualTokens.emerald,
                             ),
-                            DropdownButton<MemorizationStatus>(
-                              value: items[i].status,
-                              underline: const SizedBox.shrink(),
-                              items: [
-                                for (final s in MemorizationStatus.values)
-                                  DropdownMenuItem(
-                                    value: s,
-                                    child: Text(s.label),
-                                  ),
-                              ],
-                              onChanged: (status) {
-                                if (status == null) return;
-                                ref
-                                    .read(quranRepositoryProvider)
-                                    .updateProgressStatus(
-                                      id: items[i].id,
-                                      status: status,
-                                      now: ref.read(clockProvider).nowUtc(),
-                                    );
-                              },
+                          ),
+                          Text(
+                            '${(pct * 100).round()}%',
+                            style: LifeOsTokens.numeric(
+                              color: QuranVisualTokens.emerald,
+                              size: 13.5,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: LifeOsTokens.spaceSm),
-                        ProgressBar(
-                          value: items[i].totalAyahs > 0
-                              ? (items[i].ayahTo / items[i].totalAyahs)
-                                  .clamp(0.0, 1.0)
-                              : 0.0,
-                          color: LifeOsTokens.accentQuran,
-                          label:
-                              'Ayahs ${items[i].ayahFrom}–${items[i].ayahTo} of ${items[i].totalAyahs}',
-                          showPercentage: true,
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 14),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'MADINAH MUSHAF · HAFS \'AN \'ASIM',
+                            style: LifeOsTokens.sectionOverline(
+                              color: QuranVisualTokens.emerald,
+                              size: 10.2,
+                            ),
+                          ),
+                          Text(
+                            'Quran',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text(
+                            '$memVerses / 6,236 verses memorized · '
+                            '${snapshot?.pagesWithMemorized ?? 0}/604 pages · '
+                            '${snapshot?.juzWithMemorized ?? 0}/30 Juz',
+                            style: LifeOsTokens.caption(
+                              color: surfaces.textMuted,
+                              size: 11.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    SecondaryButton(
+                      height: 34,
+                      icon: LifeOsIcons.compass,
+                      onPressed: onExploreMap,
+                      child: const Text('Explore map'),
+                    ),
+                    SecondaryButton(
+                      height: 34,
+                      icon: LifeOsIcons.history,
+                      onPressed: onLogSession,
+                      child: const Text('Log session'),
+                    ),
+                    PrimaryButton(
+                      height: 34,
+                      color: QuranVisualTokens.emerald,
+                      foregroundColor: LifeOsTokens.bgPrimary,
+                      icon: LifeOsIcons.add,
+                      onPressed: onAddPassage,
+                      child: const Text('Add passage'),
+                    ),
+                  ],
+                ),
               ],
-            );
-          },
-          loading: () => const LoadingSkeleton(height: 90),
-          error: (e, _) => Text('Unable to load progress: $e'),
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                _HeaderInfoTile(
+                  label: 'CURRENT FOCUS',
+                  value: currentFocus == null
+                      ? 'No active passage'
+                      : '${currentFocus.surahName} ${currentFocus.ayahFrom}–${currentFocus.ayahTo} · ${currentFocus.masteryLevel.label}',
+                  accent: currentFocus == null
+                      ? surfaces.textMuted
+                      : currentFocus.masteryLevel.color,
+                  arabic: arabicFocus,
+                ),
+                _HeaderInfoTile(
+                  label: 'NEXT REVISION',
+                  value: nextDue == null
+                      ? 'No revisions scheduled'
+                      : '${nextDue.surahName} ${nextDue.ayahFrom}–${nextDue.ayahTo} · '
+                          '${dueState?.label ?? ''} · '
+                          '${DateFormat('MMM d').format(nextDue.nextRevisionAt!.toLocal())}',
+                  accent: dueState?.color ?? surfaces.textMuted,
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  QuranProgressItem? _nextRevisionPassage(List<QuranProgressItem> items) {
+    final scheduled = items.where((p) => p.nextRevisionAt != null).toList();
+    if (scheduled.isEmpty) return null;
+    scheduled.sort((a, b) => a.nextRevisionAt!.compareTo(b.nextRevisionAt!));
+    return scheduled.first;
+  }
+}
+
+class _HeaderInfoTile extends StatelessWidget {
+  const _HeaderInfoTile({
+    required this.label,
+    required this.value,
+    required this.accent,
+    this.arabic,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
+  final String? arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = LifeOsSurfaceColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 420),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      decoration: BoxDecoration(
+        color: surfaces.cardBackground.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: accent.withValues(alpha: 0.28)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: LifeOsTokens.sectionOverline(
+                    color: surfaces.textMuted,
+                    size: 9.2,
+                  ),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LifeOsTokens.caption(
+                    color: accent,
+                    size: 11.4,
+                    weight: LifeOsTokens.weightMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (arabic != null) ...[
+            const SizedBox(width: 8),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(
+                arabic!,
+                style: QuranVisualTokens.arabic(size: 16, color: accent),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _RevisionsTab extends ConsumerWidget {
-  const _RevisionsTab();
+class _OverviewTab extends ConsumerWidget {
+  const _OverviewTab({
+    required this.snapshot,
+    required this.passages,
+    required this.sessions,
+    required this.prefs,
+    required this.onOpenMap,
+    required this.onOpenMapTarget,
+    required this.onOpenMemorization,
+    required this.onOpenSessions,
+  });
+
+  final QuranCoverageSnapshot snapshot;
+  final List<QuranProgressItem> passages;
+  final List<QuranSessionItem> sessions;
+  final QuranPreferencesData prefs;
+  final VoidCallback onOpenMap;
+  final void Function(QuranMapTarget target) onOpenMapTarget;
+  final VoidCallback onOpenMemorization;
+  final VoidCallback onOpenSessions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final revisionsAsync = ref.watch(quranRevisionsProvider);
     final surfaces = LifeOsSurfaceColors.of(context);
+    final tot = snapshot.totalCoverage;
+    final readingLogs = ref.watch(quranReadingLogsProvider).value ?? const [];
+    final targets = ref.watch(quranTargetsProvider).value ?? const [];
+
+    final attentionPassages = <QuranProgressItem>[
+      ...snapshot.passagesNeedingReinforcement,
+      ...snapshot.overduePassages,
+      ...snapshot.duePassages,
+    ];
+    final activeFocus = passages
+        .where(
+          (p) =>
+              p.masteryLevel == MasteryLevel.learning ||
+              p.masteryLevel == MasteryLevel.newPassage,
+        )
+        .take(4)
+        .toList(growable: false);
+    final recentSessions = sessions.take(5).toList(growable: false);
+    final df = DateFormat('MMM d · HH:mm');
 
     return ListView(
       padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: PrimaryButton(
-            color: LifeOsTokens.accentQuran,
-            foregroundColor: LifeOsTokens.bgPrimary,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => const _LogRevisionDialog(),
+        // A. Memorization Overview stats
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _OverviewMetric(
+              title: 'Memorized verses',
+              value: '${tot.memorizedVerses}',
+              subtitle: 'of 6,236 total',
+              accent: LifeOsTokens.accentQuran,
             ),
-            icon: LifeOsIcons.add,
-            child: const Text('Log revision'),
-          ),
+            _OverviewMetric(
+              title: 'Page coverage',
+              value: '${snapshot.pagesWithMemorized}',
+              subtitle: 'of 604 pages',
+              accent: LifeOsTokens.highlightCyan,
+            ),
+            _OverviewMetric(
+              title: 'Juz coverage',
+              value: '${snapshot.juzWithMemorized}',
+              subtitle: 'of 30 Juz',
+              accent: LifeOsTokens.secondary,
+            ),
+            _OverviewMetric(
+              title: 'Surahs recorded',
+              value: '${snapshot.surahsWithRecords}',
+              subtitle: 'of 114 Surahs',
+              accent: LifeOsTokens.success,
+            ),
+            _OverviewMetric(
+              title: 'Reinforcement',
+              value: '${snapshot.passagesNeedingReinforcement.length}',
+              subtitle: 'passages flagged',
+              accent: LifeOsTokens.warning,
+            ),
+          ],
         ),
-        const SizedBox(height: LifeOsTokens.spaceMd),
-        revisionsAsync.when(
-          data: (entries) {
-            if (entries.isEmpty) {
-              return ElevatedCard(
-                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
-                child: EmptyState(
-                  icon: LifeOsIcons.revision,
-                  iconColor: LifeOsTokens.accentQuran,
-                  title: 'No revision sessions yet',
-                  subtitle:
-                      AppLocalizations.of(context).quranRevisionEmptySubtitle,
-                ),
-              );
-            }
-            return Column(
-              children: [
-                for (int i = 0; i < entries.length; i++) ...[
-                  if (i > 0) const SizedBox(height: LifeOsTokens.spaceSm),
-                  ElevatedCard(
-                    borderRadius:
-                        LifeOsTokens.borderRadius(LifeOsTokens.radiusMd),
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: LifeOsTokens.spaceMd,
-                      vertical: LifeOsTokens.spaceMdSm,
+        const SizedBox(height: LifeOsTokens.spaceLg),
+
+        // Interactive Juz + 604-page progress visualization (jumps directly to Map)
+        ElevatedCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'LIVE MUSHAF COVERAGE · JUZ & PAGES',
+                    style: LifeOsTokens.sectionOverline(
+                      color: surfaces.textMuted,
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          LifeOsIcons.revision,
-                          size: 16,
-                          color: LifeOsTokens.accentQuran,
-                        ),
-                        const SizedBox(width: LifeOsTokens.spaceMdSm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                entries[i].surahRange,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                '${entries[i].logDate} · ${entries[i].revisionType.label} · ${entries[i].durationMinutes} min',
-                                style: LifeOsTokens.caption(
-                                  color: surfaces.textMuted,
+                  ),
+                  const Spacer(),
+                  GhostButton(
+                    color: QuranVisualTokens.emerald,
+                    onPressed: onOpenMap,
+                    child: const Text('Open full map'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 5,
+                runSpacing: 5,
+                children: [
+                  for (int j = 1; j <= 30; j++)
+                    Builder(
+                      builder: (_) {
+                        final cov = snapshot.juzCoverage[j - 1];
+                        final hasAny = cov.startedVerses > 0;
+                        final color = QuranVisualTokens.coverageColor(
+                          cov,
+                          surfaces,
+                        );
+                        return Tooltip(
+                          message:
+                              'Juz $j · ${cov.memorizedVerses}/${cov.totalVerses} memorized\n'
+                              '${quranCoverageStatusLabel(cov)} · ${cov.revisionBadge.label}\n'
+                              'Tap to open in Map',
+                          child: InkWell(
+                            onTap: () => onOpenMapTarget(
+                              QuranMapTarget(QuranMapViewMode.juz, j),
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              width: 34,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: hasAny
+                                    ? color.withValues(
+                                        alpha: 0.18 +
+                                            cov.startedFraction * 0.62,
+                                      )
+                                    : surfaces.cardElevated,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: hasAny
+                                      ? color.withValues(alpha: 0.55)
+                                      : surfaces.subtleBorder,
                                 ),
                               ),
-                            ],
+                              child: Text(
+                                '$j',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: hasAny
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                  color: hasAny
+                                      ? Colors.white
+                                      : surfaces.textMuted,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  ),
                 ],
-              ],
-            );
-          },
-          loading: () => const LoadingSkeleton(height: 80),
-          error: (e, _) => Text('Unable to load revisions: $e'),
-        ),
-      ],
-    );
-  }
-}
-
-class _TargetsTab extends ConsumerWidget {
-  const _TargetsTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final targetsAsync = ref.watch(quranTargetsProvider);
-    final surfaces = LifeOsSurfaceColors.of(context);
-
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: PrimaryButton(
-            color: LifeOsTokens.accentQuran,
-            foregroundColor: LifeOsTokens.bgPrimary,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => const _AddTargetDialog(),
-            ),
-            icon: LifeOsIcons.add,
-            child: const Text('Add target'),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '604 MADINAH MUSHAF PAGES · ${snapshot.pagesWithMemorized} WITH MEMORIZED VERSES',
+                style: LifeOsTokens.caption(
+                  color: surfaces.textMuted,
+                  size: 10.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 3,
+                runSpacing: 3,
+                children: [
+                  for (int p = 1; p <= 604; p++)
+                    Builder(
+                      builder: (_) {
+                        final cov = snapshot.pageCoverage[p - 1];
+                        final hasAny = cov.startedVerses > 0;
+                        final color = QuranVisualTokens.coverageColor(
+                          cov,
+                          surfaces,
+                        );
+                        return Tooltip(
+                          message:
+                              'Page $p · ${cov.memorizedVerses}/${cov.totalVerses} memorized\n'
+                              '${quranCoverageStatusLabel(cov)} · ${cov.revisionBadge.label}',
+                          child: InkWell(
+                            onTap: () => onOpenMapTarget(
+                              QuranMapTarget(QuranMapViewMode.page, p),
+                            ),
+                            borderRadius: BorderRadius.circular(3),
+                            child: Container(
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: hasAny
+                                    ? color.withValues(
+                                        alpha:
+                                            0.35 + cov.startedFraction * 0.6,
+                                      )
+                                    : surfaces.cardElevated,
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(
+                                  color: hasAny
+                                      ? color.withValues(alpha: 0.6)
+                                      : surfaces.subtleBorder.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                  width: 0.6,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
         const SizedBox(height: LifeOsTokens.spaceMd),
-        targetsAsync.when(
-          data: (targets) {
-            if (targets.isEmpty) {
-              return ElevatedCard(
-                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
-                child: EmptyState(
-                  icon: LifeOsIcons.goals,
-                  iconColor: LifeOsTokens.accentQuran,
-                  title: 'No daily targets set',
-                  subtitle:
-                      AppLocalizations.of(context).quranTargetsEmptySubtitle,
-                ),
-              );
-            }
-            return Column(
-              children: [
-                for (int i = 0; i < targets.length; i++) ...[
-                  if (i > 0) const SizedBox(height: LifeOsTokens.spaceSm),
-                  ElevatedCard(
-                    padding: const EdgeInsetsDirectional.all(
-                      LifeOsTokens.cardContentPadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          targets[i].description,
-                          style: Theme.of(context).textTheme.titleSmall,
+
+        // B. Revisions due & active memorization focus
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 780;
+            final dueCard = ElevatedCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        'REVISIONS DUE (${attentionPassages.length})',
+                        style: LifeOsTokens.sectionOverline(
+                          color: surfaces.textMuted,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${targets[i].targetType} · ${targets[i].dailyAmount} ${targets[i].unit} daily',
+                      ),
+                      const Spacer(),
+                      GhostButton(
+                        color: LifeOsTokens.accentQuran,
+                        onPressed: onOpenMemorization,
+                        child: const Text('All passages'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (attentionPassages.isEmpty)
+                    Text(
+                      'No revisions due right now.',
+                      style: LifeOsTokens.caption(color: surfaces.textMuted),
+                    )
+                  else
+                    for (final p in attentionPassages.take(5))
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: p.revisionStateAt(DateTime.now()).color,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        title: Text(
+                          '${p.surahName} ${p.ayahFrom}–${p.ayahTo}',
+                        ),
+                        subtitle: Text(
+                          p.revisionStateAt(DateTime.now()).label,
+                          style: LifeOsTokens.caption(
+                            color: p.revisionStateAt(DateTime.now()).color,
+                            size: 11,
+                          ),
+                        ),
+                        trailing: SecondaryButton(
+                          height: 28,
+                          onPressed: () => showRecordRevisionDialog(
+                            context,
+                            passage: p,
+                            prefs: prefs,
+                          ),
+                          child: const Text(
+                            'Revise',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                        ),
+                      ),
+                ],
+              ),
+            );
+
+            final focusCard = ElevatedCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'CURRENT FOCUS',
+                    style: LifeOsTokens.sectionOverline(
+                      color: surfaces.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (activeFocus.isEmpty)
+                    Text(
+                      'No passages currently in learning state.',
+                      style: LifeOsTokens.caption(color: surfaces.textMuted),
+                    )
+                  else
+                    for (final p in activeFocus)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          '${p.surahName} ${p.ayahFrom}–${p.ayahTo}',
+                        ),
+                        subtitle: Text(
+                          '${p.verseCount} verses · ${snapshot.reference.locateRange(p.surahNumber, p.ayahFrom, p.ayahTo).pageLabel}',
                           style: LifeOsTokens.caption(
                             color: surfaces.textMuted,
+                            size: 11,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
+                        trailing: Text(
+                          p.masteryLevel.label,
+                          style: LifeOsTokens.caption(
+                            color: p.masteryLevel.color,
+                            size: 11,
+                          ),
+                        ),
+                      ),
                 ],
-              ],
+              ),
             );
-          },
-          loading: () => const LoadingSkeleton(height: 80),
-          error: (e, _) => Text('Unable to load targets: $e'),
-        ),
-      ],
-    );
-  }
-}
 
-class _ReadingTab extends ConsumerWidget {
-  const _ReadingTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final readingAsync = ref.watch(quranReadingLogsProvider);
-    final surfaces = LifeOsSurfaceColors.of(context);
-
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: PrimaryButton(
-            color: LifeOsTokens.accentQuran,
-            foregroundColor: LifeOsTokens.bgPrimary,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => const _LogReadingDialog(),
-            ),
-            icon: LifeOsIcons.add,
-            child: const Text('Log reading'),
-          ),
-        ),
-        const SizedBox(height: LifeOsTokens.spaceMd),
-        readingAsync.when(
-          data: (entries) {
-            if (entries.isEmpty) {
-              return const ElevatedCard(
-                padding: EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
-                child: EmptyState(
-                  icon: LifeOsIcons.quran,
-                  iconColor: LifeOsTokens.accentQuran,
-                  title: 'No reading history yet',
-                  subtitle: 'Log daily reading portions to maintain continuity.',
-                ),
+            if (isWide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: dueCard),
+                  const SizedBox(width: 12),
+                  Expanded(child: focusCard),
+                ],
               );
             }
             return Column(
               children: [
-                for (int i = 0; i < entries.length; i++) ...[
-                  if (i > 0) const SizedBox(height: LifeOsTokens.spaceSm),
-                  ElevatedCard(
-                    borderRadius:
-                        LifeOsTokens.borderRadius(LifeOsTokens.radiusMd),
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: LifeOsTokens.spaceMd,
-                      vertical: LifeOsTokens.spaceMdSm,
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          LifeOsIcons.quran,
-                          size: 16,
-                          color: LifeOsTokens.accentQuran,
-                        ),
-                        const SizedBox(width: LifeOsTokens.spaceMdSm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${entries[i].startReference} → ${entries[i].endReference}',
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                '${entries[i].logDate} · ${entries[i].pagesRead} pages',
-                                style: LifeOsTokens.caption(
-                                  color: surfaces.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                dueCard,
+                const SizedBox(height: 12),
+                focusCard,
               ],
             );
           },
-          loading: () => const LoadingSkeleton(height: 80),
-          error: (e, _) => Text('Unable to load reading history: $e'),
+        ),
+        const SizedBox(height: LifeOsTokens.spaceMd),
+
+        // C. Recent Activity timeline
+        ElevatedCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'RECENT ACTIVITY',
+                    style: LifeOsTokens.sectionOverline(
+                      color: surfaces.textMuted,
+                    ),
+                  ),
+                  const Spacer(),
+                  GhostButton(
+                    color: LifeOsTokens.accentQuran,
+                    onPressed: onOpenSessions,
+                    child: const Text('All sessions'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (recentSessions.isEmpty)
+                Text(
+                  'No sessions recorded yet. Start memorizing, revising, reciting, reading, or listening whenever you are ready.',
+                  style: LifeOsTokens.caption(color: surfaces.textMuted),
+                )
+              else
+                for (final s in recentSessions)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: s.sessionType.color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    title: Text(
+                      '${s.sessionType.label}'
+                      '${s.surahNumber != null ? ' · ${snapshot.reference.surahByNumber(s.surahNumber!).transliteration}' : ''}',
+                    ),
+                    subtitle: Text(
+                      '${df.format(s.startedAt.toLocal())} · ${(s.durationSeconds / 60).round()} min',
+                      style: LifeOsTokens.caption(
+                        color: surfaces.textMuted,
+                        size: 11,
+                      ),
+                    ),
+                    trailing: s.outcome != null
+                        ? Text(
+                            s.outcome!.label,
+                            style: LifeOsTokens.caption(
+                              color: s.outcome!.color,
+                              size: 11,
+                            ),
+                          )
+                        : null,
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: LifeOsTokens.spaceMd),
+
+        // Legacy reading logs & optional personal targets preserved
+        ElevatedCard(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'READING LOG & OPTIONAL GOALS',
+                    style: LifeOsTokens.sectionOverline(
+                      color: surfaces.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${readingLogs.length} reading logs · ${targets.length} personal notes/targets saved',
+                    style: LifeOsTokens.caption(color: surfaces.textMuted),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  SecondaryButton(
+                    height: 32,
+                    icon: LifeOsIcons.add,
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => const _LogReadingDialog(),
+                    ),
+                    child: const Text('Log reading'),
+                  ),
+                  SecondaryButton(
+                    height: 32,
+                    icon: LifeOsIcons.goals,
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => const _AddTargetDialog(),
+                    ),
+                    child: const Text('Add goal'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-class _AddProgressDialog extends ConsumerStatefulWidget {
-  const _AddProgressDialog();
+class _OverviewMetric extends StatelessWidget {
+  const _OverviewMetric({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.accent,
+  });
 
-  @override
-  ConsumerState<_AddProgressDialog> createState() => _AddProgressDialogState();
-}
-
-class _AddProgressDialogState extends ConsumerState<_AddProgressDialog> {
-  final _numController = TextEditingController();
-  final _nameController = TextEditingController();
-  final _toController = TextEditingController();
-  final _totalController = TextEditingController();
-  MemorizationStatus _status = MemorizationStatus.inProgress;
-
-  @override
-  void dispose() {
-    _numController.dispose();
-    _nameController.dispose();
-    _toController.dispose();
-    _totalController.dispose();
-    super.dispose();
-  }
+  final String title;
+  final String value;
+  final String subtitle;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    return CustomDialog(
-      title: 'Add memorization progress',
-      icon: LifeOsIcons.memorization,
-      maxWidth: 420,
-      actions: [
-        SecondaryButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        PrimaryButton(
-          color: LifeOsTokens.accentQuran,
-          foregroundColor: LifeOsTokens.bgPrimary,
-          onPressed: () async {
-            final num = int.tryParse(_numController.text.trim()) ?? 0;
-            final name = _nameController.text.trim();
-            final to = int.tryParse(_toController.text.trim()) ?? 0;
-            final total = int.tryParse(_totalController.text.trim()) ?? to;
-            if (num < 1 || num > 114 || name.isEmpty || to < 1) return;
-            await ref.read(quranRepositoryProvider).addProgress(
-                  id: ref.read(idGeneratorProvider).nextId(),
-                  surahNumber: num,
-                  surahName: name,
-                  ayahFrom: 1,
-                  ayahTo: to,
-                  totalAyahs: total,
-                  status: _status,
-                  now: ref.read(clockProvider).nowUtc(),
-                );
-            if (context.mounted) Navigator.of(context).pop();
-          },
-          child: const Text('Save'),
-        ),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _numController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Surah #'),
-                ),
-              ),
-              const SizedBox(width: LifeOsTokens.spaceSm),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Surah name'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _toController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Up to ayah'),
-                ),
-              ),
-              const SizedBox(width: LifeOsTokens.spaceSm),
-              Expanded(
-                child: TextField(
-                  controller: _totalController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Total ayahs'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          DropdownButtonFormField<MemorizationStatus>(
-            initialValue: _status,
-            decoration: const InputDecoration(labelText: 'Status'),
-            items: [
-              for (final s in MemorizationStatus.values)
-                DropdownMenuItem(value: s, child: Text(s.label)),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _status = value);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LogRevisionDialog extends ConsumerStatefulWidget {
-  const _LogRevisionDialog();
-
-  @override
-  ConsumerState<_LogRevisionDialog> createState() => _LogRevisionDialogState();
-}
-
-class _LogRevisionDialogState extends ConsumerState<_LogRevisionDialog> {
-  final _rangeController = TextEditingController();
-  final _minutesController = TextEditingController(text: '20');
-  RevisionType _type = RevisionType.recentRevision;
-
-  @override
-  void dispose() {
-    _rangeController.dispose();
-    _minutesController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomDialog(
-      title: 'Log revision',
-      icon: LifeOsIcons.revision,
-      maxWidth: 420,
-      actions: [
-        SecondaryButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        PrimaryButton(
-          color: LifeOsTokens.accentQuran,
-          foregroundColor: LifeOsTokens.bgPrimary,
-          onPressed: () async {
-            if (_rangeController.text.trim().isEmpty) return;
-            final now = ref.read(clockProvider).nowUtc();
-            await ref.read(quranRepositoryProvider).logRevision(
-                  id: ref.read(idGeneratorProvider).nextId(),
-                  logDate: formatDateKey(now.toLocal()),
-                  surahRange: _rangeController.text,
-                  revisionType: _type,
-                  durationMinutes:
-                      int.tryParse(_minutesController.text.trim()) ?? 0,
-                  now: now,
-                );
-            if (context.mounted) Navigator.of(context).pop();
-          },
-          child: const Text('Save'),
-        ),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _rangeController,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Surah / ayah range',
-              hintText: 'e.g. Juz 30 (An-Naba – An-Nas)',
+    final surfaces = LifeOsSurfaceColors.of(context);
+    return SizedBox(
+      width: 196,
+      child: ElevatedCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: LifeOsTokens.caption(color: surfaces.textMuted, size: 11),
             ),
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          DropdownButtonFormField<RevisionType>(
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Type'),
-            items: [
-              for (final t in RevisionType.values)
-                DropdownMenuItem(value: t, child: Text(t.label)),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _type = value);
-            },
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          TextField(
-            controller: _minutesController,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Duration (minutes)'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AddTargetDialog extends ConsumerStatefulWidget {
-  const _AddTargetDialog();
-
-  @override
-  ConsumerState<_AddTargetDialog> createState() => _AddTargetDialogState();
-}
-
-class _AddTargetDialogState extends ConsumerState<_AddTargetDialog> {
-  final _descController = TextEditingController();
-  final _amountController = TextEditingController(text: '2');
-  String _type = 'revision';
-  String _unit = 'pages';
-
-  @override
-  void dispose() {
-    _descController.dispose();
-    _amountController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomDialog(
-      title: 'Add daily target',
-      icon: LifeOsIcons.goals,
-      maxWidth: 420,
-      actions: [
-        SecondaryButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              style: LifeOsTokens.numeric(color: accent, size: 22),
+            ),
+            Text(
+              subtitle,
+              style: LifeOsTokens.caption(color: surfaces.textMuted, size: 10.5),
+            ),
+          ],
         ),
-        PrimaryButton(
-          color: LifeOsTokens.accentQuran,
-          foregroundColor: LifeOsTokens.bgPrimary,
-          onPressed: () async {
-            if (_descController.text.trim().isEmpty) return;
-            await ref.read(quranRepositoryProvider).addTarget(
-                  id: ref.read(idGeneratorProvider).nextId(),
-                  targetType: _type,
-                  description: _descController.text,
-                  dailyAmount: int.tryParse(_amountController.text.trim()) ?? 1,
-                  unit: _unit,
-                  now: ref.read(clockProvider).nowUtc(),
-                );
-            if (context.mounted) Navigator.of(context).pop();
-          },
-          child: const Text('Save'),
-        ),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _descController,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Description'),
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Type'),
-            items: const [
-              DropdownMenuItem(
-                value: 'memorization',
-                child: Text('Memorization'),
-              ),
-              DropdownMenuItem(value: 'revision', child: Text('Revision')),
-              DropdownMenuItem(value: 'reading', child: Text('Reading')),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _type = value);
-            },
-          ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _amountController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Amount'),
-                ),
-              ),
-              const SizedBox(width: LifeOsTokens.spaceSm),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _unit,
-                  decoration: const InputDecoration(labelText: 'Unit'),
-                  items: const [
-                    DropdownMenuItem(value: 'pages', child: Text('Pages')),
-                    DropdownMenuItem(value: 'ayahs', child: Text('Ayahs')),
-                    DropdownMenuItem(value: 'minutes', child: Text('Minutes')),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _unit = value);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -754,15 +1028,15 @@ class _LogReadingDialog extends ConsumerStatefulWidget {
 }
 
 class _LogReadingDialogState extends ConsumerState<_LogReadingDialog> {
-  final _startController = TextEditingController();
-  final _endController = TextEditingController();
-  final _pagesController = TextEditingController(text: '2');
+  final _startCtrl = TextEditingController();
+  final _endCtrl = TextEditingController();
+  final _pagesCtrl = TextEditingController(text: '2');
 
   @override
   void dispose() {
-    _startController.dispose();
-    _endController.dispose();
-    _pagesController.dispose();
+    _startCtrl.dispose();
+    _endCtrl.dispose();
+    _pagesCtrl.dispose();
     super.dispose();
   }
 
@@ -781,17 +1055,17 @@ class _LogReadingDialogState extends ConsumerState<_LogReadingDialog> {
           color: LifeOsTokens.accentQuran,
           foregroundColor: LifeOsTokens.bgPrimary,
           onPressed: () async {
-            if (_startController.text.trim().isEmpty ||
-                _endController.text.trim().isEmpty) {
+            if (_startCtrl.text.trim().isEmpty ||
+                _endCtrl.text.trim().isEmpty) {
               return;
             }
             final now = ref.read(clockProvider).nowUtc();
             await ref.read(quranRepositoryProvider).logReading(
                   id: ref.read(idGeneratorProvider).nextId(),
                   logDate: formatDateKey(now.toLocal()),
-                  startReference: _startController.text,
-                  endReference: _endController.text,
-                  pagesRead: double.tryParse(_pagesController.text.trim()) ?? 0,
+                  startReference: _startCtrl.text,
+                  endReference: _endCtrl.text,
+                  pagesRead: double.tryParse(_pagesCtrl.text.trim()) ?? 0,
                   now: now,
                 );
             if (context.mounted) Navigator.of(context).pop();
@@ -803,20 +1077,132 @@ class _LogReadingDialogState extends ConsumerState<_LogReadingDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-            controller: _startController,
+            controller: _startCtrl,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'From'),
+            decoration: const InputDecoration(
+              labelText: 'From',
+              hintText: 'e.g. Page 1',
+            ),
           ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
+          const SizedBox(height: 10),
           TextField(
-            controller: _endController,
-            decoration: const InputDecoration(labelText: 'To'),
+            controller: _endCtrl,
+            decoration: const InputDecoration(
+              labelText: 'To',
+              hintText: 'e.g. Page 4',
+            ),
           ),
-          const SizedBox(height: LifeOsTokens.spaceMd),
+          const SizedBox(height: 10),
           TextField(
-            controller: _pagesController,
+            controller: _pagesCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(labelText: 'Pages read'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddTargetDialog extends ConsumerStatefulWidget {
+  const _AddTargetDialog();
+
+  @override
+  ConsumerState<_AddTargetDialog> createState() => _AddTargetDialogState();
+}
+
+class _AddTargetDialogState extends ConsumerState<_AddTargetDialog> {
+  final _descCtrl = TextEditingController();
+  final _amountCtrl = TextEditingController(text: '2');
+  String _type = 'revision';
+  String _unit = 'pages';
+
+  @override
+  void dispose() {
+    _descCtrl.dispose();
+    _amountCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomDialog(
+      title: 'Add optional personal goal',
+      icon: LifeOsIcons.goals,
+      maxWidth: 420,
+      actions: [
+        SecondaryButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        PrimaryButton(
+          color: LifeOsTokens.accentQuran,
+          foregroundColor: LifeOsTokens.bgPrimary,
+          onPressed: () async {
+            if (_descCtrl.text.trim().isEmpty) return;
+            await ref.read(quranRepositoryProvider).addTarget(
+                  id: ref.read(idGeneratorProvider).nextId(),
+                  targetType: _type,
+                  description: _descCtrl.text,
+                  dailyAmount: int.tryParse(_amountCtrl.text.trim()) ?? 1,
+                  unit: _unit,
+                  now: ref.read(clockProvider).nowUtc(),
+                );
+            if (context.mounted) Navigator.of(context).pop();
+          },
+          child: const Text('Save'),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _descCtrl,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Description'),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _type,
+            decoration: const InputDecoration(labelText: 'Type'),
+            items: const [
+              DropdownMenuItem(
+                value: 'memorization',
+                child: Text('Memorization'),
+              ),
+              DropdownMenuItem(value: 'revision', child: Text('Revision')),
+              DropdownMenuItem(value: 'reading', child: Text('Reading')),
+            ],
+            onChanged: (v) {
+              if (v != null) setState(() => _type = v);
+            },
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _amountCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Amount'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _unit,
+                  decoration: const InputDecoration(labelText: 'Unit'),
+                  items: const [
+                    DropdownMenuItem(value: 'pages', child: Text('Pages')),
+                    DropdownMenuItem(value: 'ayahs', child: Text('Ayahs')),
+                    DropdownMenuItem(value: 'minutes', child: Text('Minutes')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _unit = v);
+                  },
+                ),
+              ),
+            ],
           ),
         ],
       ),

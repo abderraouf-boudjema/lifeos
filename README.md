@@ -15,9 +15,10 @@ LifeOS keeps everything local in one offline SQLite database — no account, no 
 - **Knowledge Vault** — Obsidian-style Read-identical Live Preview editor, LaTeX math, wikilinks, backlinks, templates, Trash, and Knowledge Graph.
 - **Prayer** — Offline astronomical calculation (Fajr 18° / Isha 17°), minute adjustments, manual overrides, and Android scheduled reminders.
 - **Goals & Monthly Review** — SQLite-locked goals with version history, change requests, and review logs.
-- **Daily Modules** — Tasks, habits, calendar, projects, Quran progress, and local health records.
+- **Quran Intelligence** — Dynamic Madinah Mushaf Map (114 Surahs, 30 Juz, 60 Hizb, 604 pages), five-activity tracking, adaptive revision scheduling, and real-data analytics.
+- **Daily Modules** — Tasks, habits, hourly time-block calendar, projects, and local health records.
 - **Ambient Audio** — Offline shared player with 26 bundled CC0 Lo-fi & Nature tracks.
-- **Backup & Offline Fonts** — JSON export/restore across all 36 SQLite tables (Schema v8) and bundled Inter fonts.
+- **Backup & Offline Fonts** — JSON export/restore across all 39 SQLite tables (Schema v9) and bundled Inter fonts.
 
 ## Quick Start
 

@@ -16,11 +16,11 @@ void main() {
     await db.close();
   });
 
-  test('schema v8 initializes all 36 tables empty', () async {
+  test('schema v9 initializes all 39 tables empty', () async {
     final summary = await db.loadSummary();
 
-    expect(summary.schemaVersion, 8);
-    expect(summary.tableCounts.length, 36);
+    expect(summary.schemaVersion, 9);
+    expect(summary.tableCounts.length, 39);
     expect(summary.totalRecords, 0);
     expect(
       summary.tableCounts.keys,

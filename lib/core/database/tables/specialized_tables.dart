@@ -86,6 +86,7 @@ class AcademicNoteLinks extends Table with SyncableTable {
 
 @DataClassName('QuranProgressRow')
 @TableIndex(name: 'idx_quran_progress_surah', columns: {#surahNumber})
+@TableIndex(name: 'idx_quran_progress_next_rev', columns: {#nextRevisionAt})
 @TableIndex(name: 'idx_quran_progress_deleted_at', columns: {#deletedAt})
 class QuranProgress extends Table with SyncableTable {
   IntColumn get surahNumber => integer()();
@@ -94,10 +95,93 @@ class QuranProgress extends Table with SyncableTable {
   IntColumn get ayahTo => integer()();
   IntColumn get totalAyahs => integer()();
 
-  /// `memorized`, `in_progress`, `needs_revision`.
+  /// Legacy-compatible status: `memorized`, `in_progress`, `needs_revision`.
   TextColumn get status => text().withDefault(const Constant('in_progress'))();
+
+  /// Refined mastery state: `new`, `learning`, `memorized`, `needs_reinforcement`.
+  TextColumn get masteryLevel =>
+      text().withDefault(const Constant('learning'))();
+
+  /// Reference Mushaf edition identifier.
+  TextColumn get edition =>
+      text().withDefault(const Constant('madinah_hafs_asim'))();
+
+  DateTimeColumn get startedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   DateTimeColumn get lastRevisedAt => dateTime().nullable()();
+  DateTimeColumn get nextRevisionAt => dateTime().nullable()();
+  IntColumn get intervalDays => integer().withDefault(const Constant(1))();
+  IntColumn get revisionCount => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();
+}
+
+/// Unified Quran activity sessions covering memorization, revision, recitation,
+/// reading, and listening (with interruption-safe persistence).
+@DataClassName('QuranSessionRow')
+@TableIndex(name: 'idx_quran_sessions_type', columns: {#sessionType})
+@TableIndex(name: 'idx_quran_sessions_started', columns: {#startedAt})
+@TableIndex(name: 'idx_quran_sessions_deleted_at', columns: {#deletedAt})
+class QuranSessions extends Table with SyncableTable {
+  TextColumn get passageId =>
+      text().nullable().references(QuranProgress, #id)();
+
+  /// `memorization`, `revision`, `recitation`, `reading`, `listening`.
+  TextColumn get sessionType => text()();
+  IntColumn get surahNumber => integer().nullable()();
+  IntColumn get ayahFrom => integer().nullable()();
+  IntColumn get ayahTo => integer().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get durationSeconds => integer().withDefault(const Constant(0))();
+
+  /// `active`, `completed`, `interrupted`.
+  TextColumn get status => text().withDefault(const Constant('completed'))();
+
+  /// `excellent`, `good`, `difficult`, `failed` (when applicable).
+  TextColumn get outcome => text().nullable()();
+  IntColumn get mistakesCount => integer().withDefault(const Constant(0))();
+  TextColumn get difficultRange => text().nullable()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+}
+
+/// Per-passage revision history & adaptive scheduling log.
+/// Never deleted when a memorization passage is edited.
+@DataClassName('QuranRevisionHistoryRow')
+@TableIndex(name: 'idx_quran_rev_hist_passage', columns: {#passageId})
+@TableIndex(name: 'idx_quran_rev_hist_reviewed', columns: {#reviewedAt})
+@TableIndex(name: 'idx_quran_rev_hist_deleted_at', columns: {#deletedAt})
+class QuranRevisionHistory extends Table with SyncableTable {
+  TextColumn get passageId => text().references(QuranProgress, #id)();
+  TextColumn get sessionId =>
+      text().nullable().references(QuranSessions, #id)();
+  DateTimeColumn get reviewedAt => dateTime()();
+
+  /// `excellent`, `good`, `difficult`, `failed`.
+  TextColumn get outcome => text()();
+  IntColumn get mistakesCount => integer().withDefault(const Constant(0))();
+  TextColumn get difficultRange => text().nullable()();
+  IntColumn get durationSeconds => integer().withDefault(const Constant(0))();
+  IntColumn get previousIntervalDays =>
+      integer().withDefault(const Constant(1))();
+  IntColumn get newIntervalDays => integer().withDefault(const Constant(1))();
+  DateTimeColumn get scheduledNextAt => dateTime()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+}
+
+/// Configurable Mushaf edition and transparent adaptive revision parameters.
+@DataClassName('QuranPreferenceRow')
+@TableIndex(name: 'idx_quran_preferences_deleted_at', columns: {#deletedAt})
+class QuranPreferences extends Table with SyncableTable {
+  TextColumn get mushafEdition =>
+      text().withDefault(const Constant('madinah_hafs_asim'))();
+  RealColumn get excellentFactor => real().withDefault(const Constant(2.0))();
+  RealColumn get goodFactor => real().withDefault(const Constant(1.3))();
+  RealColumn get difficultFactor => real().withDefault(const Constant(0.7))();
+  IntColumn get failedIntervalDays =>
+      integer().withDefault(const Constant(1))();
+  IntColumn get initialIntervalDays =>
+      integer().withDefault(const Constant(1))();
+  IntColumn get maxIntervalDays => integer().withDefault(const Constant(60))();
 }
 
 @DataClassName('QuranRevisionLogRow')

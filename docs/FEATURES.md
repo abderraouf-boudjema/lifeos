@@ -29,11 +29,18 @@
 - **Quran audio slots (offline-pending):** no copyrighted recitations are bundled in this MIT repository. Place authorized files locally under `~/Documents/lifeos_audio/quran/` to play offline on Linux without rebuilding.
 - Linux playback runs via `mpv` IPC (no heavy GStreamer dev headers required).
 
+### Quran Intelligence & Dynamic Memorization
+- **Dynamic Quran Map**: all 114 Surahs, 30 Juz, 60 Hizb, and 604 Madinah Mushaf pages with hover/touch detail, search, filters, zoom, and verse-level drill-down backed by verified public-domain structural metadata (`assets/data/madinah_mushaf_metadata.json`, no Quran text or audio blobs).
+- **Command Center**: real database coverage stats, current focus, next revision due, today's activity, recent timeline, and interactive Juz/page coverage strip.
+- **Five Activities**: memorization, revision, recitation, reading, and listening via unified UUID sessions with interruption-safe persistence, manual overrides, and chronological analytics.
+- **Mastery & Adaptive Revision**: distinguishes started, memorized, revision-demonstrated, and reinforcement-needed states; per-passage dates, notes, split/merge with preserved revision history, and transparent configurable intervals.
+
 ### Personal Management & Reliability
 - **Dashboard**: live overview, today's prayers, Ambient Audio card, and database status.
 - **Goals Locking Engine**: SQLite trigger-enforced immutable goal snapshots, version history, monthly review change-request workflow, and documented emergency exceptions.
+- **Hourly Time-Block Calendar**: Google Calendar-style Day & Week hour grid with tap/drag-to-create blocks, side-by-side overlap packing, all-day row, current-time indicator, category colors, and event chips in Month view.
 - **Tasks, Habits, Calendar, Projects, Quran Progress, Health Records, and Monthly Reviews**.
-- **Full JSON Backup & Restore** across all 36 Drift/SQLite tables (Schema v8).
+- **Full JSON Backup & Restore** across all 39 Drift/SQLite tables (Schema v9).
 - **Offline Fonts**: Inter v4.1 static TTF weights (400/500/600/700) bundled in `assets/fonts/` under SIL OFL 1.1; runtime font fetching is disabled.
 
 ---
@@ -43,7 +50,7 @@
 - **UI:** Flutter (Material 3, custom dark charcoal / indigo / cyan theme, `lucide_icons_flutter`, bundled Inter font)
 - **State Management:** Riverpod (`flutter_riverpod`)
 - **Routing:** GoRouter (`go_router`)
-- **Database:** Drift / SQLite (`drift`, `drift_flutter`) — local-first, schema v8 (36 tables)
+- **Database:** Drift / SQLite (`drift`, `drift_flutter`) — local-first, schema v9 (39 tables)
 - **Prayer Calculation:** `adhan` + `timezone`
 - **Platforms:** Linux Desktop, Android, Web
 

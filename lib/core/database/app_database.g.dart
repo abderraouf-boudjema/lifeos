@@ -21734,6 +21734,52 @@ class $QuranProgressTable extends QuranProgress
     requiredDuringInsert: false,
     defaultValue: const Constant('in_progress'),
   );
+  static const VerificationMeta _masteryLevelMeta = const VerificationMeta(
+    'masteryLevel',
+  );
+  @override
+  late final GeneratedColumn<String> masteryLevel = GeneratedColumn<String>(
+    'mastery_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('learning'),
+  );
+  static const VerificationMeta _editionMeta = const VerificationMeta(
+    'edition',
+  );
+  @override
+  late final GeneratedColumn<String> edition = GeneratedColumn<String>(
+    'edition',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('madinah_hafs_asim'),
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _lastRevisedAtMeta = const VerificationMeta(
     'lastRevisedAt',
   );
@@ -21746,6 +21792,42 @@ class $QuranProgressTable extends QuranProgress
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _nextRevisionAtMeta = const VerificationMeta(
+    'nextRevisionAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextRevisionAt =
+      GeneratedColumn<DateTime>(
+        'next_revision_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+    'interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _revisionCountMeta = const VerificationMeta(
+    'revisionCount',
+  );
+  @override
+  late final GeneratedColumn<int> revisionCount = GeneratedColumn<int>(
+    'revision_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -21770,7 +21852,14 @@ class $QuranProgressTable extends QuranProgress
     ayahTo,
     totalAyahs,
     status,
+    masteryLevel,
+    edition,
+    startedAt,
+    completedAt,
     lastRevisedAt,
+    nextRevisionAt,
+    intervalDays,
+    revisionCount,
     notes,
   ];
   @override
@@ -21871,12 +21960,69 @@ class $QuranProgressTable extends QuranProgress
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
+    if (data.containsKey('mastery_level')) {
+      context.handle(
+        _masteryLevelMeta,
+        masteryLevel.isAcceptableOrUnknown(
+          data['mastery_level']!,
+          _masteryLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('edition')) {
+      context.handle(
+        _editionMeta,
+        edition.isAcceptableOrUnknown(data['edition']!, _editionMeta),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('last_revised_at')) {
       context.handle(
         _lastRevisedAtMeta,
         lastRevisedAt.isAcceptableOrUnknown(
           data['last_revised_at']!,
           _lastRevisedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('next_revision_at')) {
+      context.handle(
+        _nextRevisionAtMeta,
+        nextRevisionAt.isAcceptableOrUnknown(
+          data['next_revision_at']!,
+          _nextRevisionAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+        _intervalDaysMeta,
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('revision_count')) {
+      context.handle(
+        _revisionCountMeta,
+        revisionCount.isAcceptableOrUnknown(
+          data['revision_count']!,
+          _revisionCountMeta,
         ),
       );
     }
@@ -21943,10 +22089,38 @@ class $QuranProgressTable extends QuranProgress
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      masteryLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mastery_level'],
+      )!,
+      edition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edition'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       lastRevisedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_revised_at'],
       ),
+      nextRevisionAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_revision_at'],
+      ),
+      intervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_days'],
+      )!,
+      revisionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision_count'],
+      )!,
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -21985,9 +22159,20 @@ class QuranProgressRow extends DataClass
   final int ayahTo;
   final int totalAyahs;
 
-  /// `memorized`, `in_progress`, `needs_revision`.
+  /// Legacy-compatible status: `memorized`, `in_progress`, `needs_revision`.
   final String status;
+
+  /// Refined mastery state: `new`, `learning`, `memorized`, `needs_reinforcement`.
+  final String masteryLevel;
+
+  /// Reference Mushaf edition identifier.
+  final String edition;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
   final DateTime? lastRevisedAt;
+  final DateTime? nextRevisionAt;
+  final int intervalDays;
+  final int revisionCount;
   final String notes;
   const QuranProgressRow({
     required this.id,
@@ -22002,7 +22187,14 @@ class QuranProgressRow extends DataClass
     required this.ayahTo,
     required this.totalAyahs,
     required this.status,
+    required this.masteryLevel,
+    required this.edition,
+    this.startedAt,
+    this.completedAt,
     this.lastRevisedAt,
+    this.nextRevisionAt,
+    required this.intervalDays,
+    required this.revisionCount,
     required this.notes,
   });
   @override
@@ -22024,9 +22216,22 @@ class QuranProgressRow extends DataClass
     map['ayah_to'] = Variable<int>(ayahTo);
     map['total_ayahs'] = Variable<int>(totalAyahs);
     map['status'] = Variable<String>(status);
+    map['mastery_level'] = Variable<String>(masteryLevel);
+    map['edition'] = Variable<String>(edition);
+    if (!nullToAbsent || startedAt != null) {
+      map['started_at'] = Variable<DateTime>(startedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     if (!nullToAbsent || lastRevisedAt != null) {
       map['last_revised_at'] = Variable<DateTime>(lastRevisedAt);
     }
+    if (!nullToAbsent || nextRevisionAt != null) {
+      map['next_revision_at'] = Variable<DateTime>(nextRevisionAt);
+    }
+    map['interval_days'] = Variable<int>(intervalDays);
+    map['revision_count'] = Variable<int>(revisionCount);
     map['notes'] = Variable<String>(notes);
     return map;
   }
@@ -22049,9 +22254,22 @@ class QuranProgressRow extends DataClass
       ayahTo: Value(ayahTo),
       totalAyahs: Value(totalAyahs),
       status: Value(status),
+      masteryLevel: Value(masteryLevel),
+      edition: Value(edition),
+      startedAt: startedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       lastRevisedAt: lastRevisedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastRevisedAt),
+      nextRevisionAt: nextRevisionAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextRevisionAt),
+      intervalDays: Value(intervalDays),
+      revisionCount: Value(revisionCount),
       notes: Value(notes),
     );
   }
@@ -22074,7 +22292,14 @@ class QuranProgressRow extends DataClass
       ayahTo: serializer.fromJson<int>(json['ayahTo']),
       totalAyahs: serializer.fromJson<int>(json['totalAyahs']),
       status: serializer.fromJson<String>(json['status']),
+      masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
+      edition: serializer.fromJson<String>(json['edition']),
+      startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       lastRevisedAt: serializer.fromJson<DateTime?>(json['lastRevisedAt']),
+      nextRevisionAt: serializer.fromJson<DateTime?>(json['nextRevisionAt']),
+      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      revisionCount: serializer.fromJson<int>(json['revisionCount']),
       notes: serializer.fromJson<String>(json['notes']),
     );
   }
@@ -22094,7 +22319,14 @@ class QuranProgressRow extends DataClass
       'ayahTo': serializer.toJson<int>(ayahTo),
       'totalAyahs': serializer.toJson<int>(totalAyahs),
       'status': serializer.toJson<String>(status),
+      'masteryLevel': serializer.toJson<String>(masteryLevel),
+      'edition': serializer.toJson<String>(edition),
+      'startedAt': serializer.toJson<DateTime?>(startedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'lastRevisedAt': serializer.toJson<DateTime?>(lastRevisedAt),
+      'nextRevisionAt': serializer.toJson<DateTime?>(nextRevisionAt),
+      'intervalDays': serializer.toJson<int>(intervalDays),
+      'revisionCount': serializer.toJson<int>(revisionCount),
       'notes': serializer.toJson<String>(notes),
     };
   }
@@ -22112,7 +22344,14 @@ class QuranProgressRow extends DataClass
     int? ayahTo,
     int? totalAyahs,
     String? status,
+    String? masteryLevel,
+    String? edition,
+    Value<DateTime?> startedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     Value<DateTime?> lastRevisedAt = const Value.absent(),
+    Value<DateTime?> nextRevisionAt = const Value.absent(),
+    int? intervalDays,
+    int? revisionCount,
     String? notes,
   }) => QuranProgressRow(
     id: id ?? this.id,
@@ -22127,9 +22366,18 @@ class QuranProgressRow extends DataClass
     ayahTo: ayahTo ?? this.ayahTo,
     totalAyahs: totalAyahs ?? this.totalAyahs,
     status: status ?? this.status,
+    masteryLevel: masteryLevel ?? this.masteryLevel,
+    edition: edition ?? this.edition,
+    startedAt: startedAt.present ? startedAt.value : this.startedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     lastRevisedAt: lastRevisedAt.present
         ? lastRevisedAt.value
         : this.lastRevisedAt,
+    nextRevisionAt: nextRevisionAt.present
+        ? nextRevisionAt.value
+        : this.nextRevisionAt,
+    intervalDays: intervalDays ?? this.intervalDays,
+    revisionCount: revisionCount ?? this.revisionCount,
     notes: notes ?? this.notes,
   );
   QuranProgressRow copyWithCompanion(QuranProgressCompanion data) {
@@ -22152,9 +22400,26 @@ class QuranProgressRow extends DataClass
           ? data.totalAyahs.value
           : this.totalAyahs,
       status: data.status.present ? data.status.value : this.status,
+      masteryLevel: data.masteryLevel.present
+          ? data.masteryLevel.value
+          : this.masteryLevel,
+      edition: data.edition.present ? data.edition.value : this.edition,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       lastRevisedAt: data.lastRevisedAt.present
           ? data.lastRevisedAt.value
           : this.lastRevisedAt,
+      nextRevisionAt: data.nextRevisionAt.present
+          ? data.nextRevisionAt.value
+          : this.nextRevisionAt,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+      revisionCount: data.revisionCount.present
+          ? data.revisionCount.value
+          : this.revisionCount,
       notes: data.notes.present ? data.notes.value : this.notes,
     );
   }
@@ -22174,14 +22439,21 @@ class QuranProgressRow extends DataClass
           ..write('ayahTo: $ayahTo, ')
           ..write('totalAyahs: $totalAyahs, ')
           ..write('status: $status, ')
+          ..write('masteryLevel: $masteryLevel, ')
+          ..write('edition: $edition, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('lastRevisedAt: $lastRevisedAt, ')
+          ..write('nextRevisionAt: $nextRevisionAt, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('revisionCount: $revisionCount, ')
           ..write('notes: $notes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     ownerId,
     createdAt,
@@ -22194,9 +22466,16 @@ class QuranProgressRow extends DataClass
     ayahTo,
     totalAyahs,
     status,
+    masteryLevel,
+    edition,
+    startedAt,
+    completedAt,
     lastRevisedAt,
+    nextRevisionAt,
+    intervalDays,
+    revisionCount,
     notes,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -22213,7 +22492,14 @@ class QuranProgressRow extends DataClass
           other.ayahTo == this.ayahTo &&
           other.totalAyahs == this.totalAyahs &&
           other.status == this.status &&
+          other.masteryLevel == this.masteryLevel &&
+          other.edition == this.edition &&
+          other.startedAt == this.startedAt &&
+          other.completedAt == this.completedAt &&
           other.lastRevisedAt == this.lastRevisedAt &&
+          other.nextRevisionAt == this.nextRevisionAt &&
+          other.intervalDays == this.intervalDays &&
+          other.revisionCount == this.revisionCount &&
           other.notes == this.notes);
 }
 
@@ -22230,7 +22516,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
   final Value<int> ayahTo;
   final Value<int> totalAyahs;
   final Value<String> status;
+  final Value<String> masteryLevel;
+  final Value<String> edition;
+  final Value<DateTime?> startedAt;
+  final Value<DateTime?> completedAt;
   final Value<DateTime?> lastRevisedAt;
+  final Value<DateTime?> nextRevisionAt;
+  final Value<int> intervalDays;
+  final Value<int> revisionCount;
   final Value<String> notes;
   final Value<int> rowid;
   const QuranProgressCompanion({
@@ -22246,7 +22539,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
     this.ayahTo = const Value.absent(),
     this.totalAyahs = const Value.absent(),
     this.status = const Value.absent(),
+    this.masteryLevel = const Value.absent(),
+    this.edition = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.lastRevisedAt = const Value.absent(),
+    this.nextRevisionAt = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.revisionCount = const Value.absent(),
     this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -22263,7 +22563,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
     required int ayahTo,
     required int totalAyahs,
     this.status = const Value.absent(),
+    this.masteryLevel = const Value.absent(),
+    this.edition = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.lastRevisedAt = const Value.absent(),
+    this.nextRevisionAt = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.revisionCount = const Value.absent(),
     this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -22286,7 +22593,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
     Expression<int>? ayahTo,
     Expression<int>? totalAyahs,
     Expression<String>? status,
+    Expression<String>? masteryLevel,
+    Expression<String>? edition,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? completedAt,
     Expression<DateTime>? lastRevisedAt,
+    Expression<DateTime>? nextRevisionAt,
+    Expression<int>? intervalDays,
+    Expression<int>? revisionCount,
     Expression<String>? notes,
     Expression<int>? rowid,
   }) {
@@ -22303,7 +22617,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
       if (ayahTo != null) 'ayah_to': ayahTo,
       if (totalAyahs != null) 'total_ayahs': totalAyahs,
       if (status != null) 'status': status,
+      if (masteryLevel != null) 'mastery_level': masteryLevel,
+      if (edition != null) 'edition': edition,
+      if (startedAt != null) 'started_at': startedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (lastRevisedAt != null) 'last_revised_at': lastRevisedAt,
+      if (nextRevisionAt != null) 'next_revision_at': nextRevisionAt,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (revisionCount != null) 'revision_count': revisionCount,
       if (notes != null) 'notes': notes,
       if (rowid != null) 'rowid': rowid,
     });
@@ -22322,7 +22643,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
     Value<int>? ayahTo,
     Value<int>? totalAyahs,
     Value<String>? status,
+    Value<String>? masteryLevel,
+    Value<String>? edition,
+    Value<DateTime?>? startedAt,
+    Value<DateTime?>? completedAt,
     Value<DateTime?>? lastRevisedAt,
+    Value<DateTime?>? nextRevisionAt,
+    Value<int>? intervalDays,
+    Value<int>? revisionCount,
     Value<String>? notes,
     Value<int>? rowid,
   }) {
@@ -22339,7 +22667,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
       ayahTo: ayahTo ?? this.ayahTo,
       totalAyahs: totalAyahs ?? this.totalAyahs,
       status: status ?? this.status,
+      masteryLevel: masteryLevel ?? this.masteryLevel,
+      edition: edition ?? this.edition,
+      startedAt: startedAt ?? this.startedAt,
+      completedAt: completedAt ?? this.completedAt,
       lastRevisedAt: lastRevisedAt ?? this.lastRevisedAt,
+      nextRevisionAt: nextRevisionAt ?? this.nextRevisionAt,
+      intervalDays: intervalDays ?? this.intervalDays,
+      revisionCount: revisionCount ?? this.revisionCount,
       notes: notes ?? this.notes,
       rowid: rowid ?? this.rowid,
     );
@@ -22384,8 +22719,29 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (masteryLevel.present) {
+      map['mastery_level'] = Variable<String>(masteryLevel.value);
+    }
+    if (edition.present) {
+      map['edition'] = Variable<String>(edition.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (lastRevisedAt.present) {
       map['last_revised_at'] = Variable<DateTime>(lastRevisedAt.value);
+    }
+    if (nextRevisionAt.present) {
+      map['next_revision_at'] = Variable<DateTime>(nextRevisionAt.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (revisionCount.present) {
+      map['revision_count'] = Variable<int>(revisionCount.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -22411,7 +22767,14 @@ class QuranProgressCompanion extends UpdateCompanion<QuranProgressRow> {
           ..write('ayahTo: $ayahTo, ')
           ..write('totalAyahs: $totalAyahs, ')
           ..write('status: $status, ')
+          ..write('masteryLevel: $masteryLevel, ')
+          ..write('edition: $edition, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('lastRevisedAt: $lastRevisedAt, ')
+          ..write('nextRevisionAt: $nextRevisionAt, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('revisionCount: $revisionCount, ')
           ..write('notes: $notes, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -24467,6 +24830,2873 @@ class QuranReadingLogsCompanion extends UpdateCompanion<QuranReadingLogRow> {
           ..write('endReference: $endReference, ')
           ..write('pagesRead: $pagesRead, ')
           ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuranSessionsTable extends QuranSessions
+    with TableInfo<$QuranSessionsTable, QuranSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuranSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local_only'),
+  );
+  static const VerificationMeta _passageIdMeta = const VerificationMeta(
+    'passageId',
+  );
+  @override
+  late final GeneratedColumn<String> passageId = GeneratedColumn<String>(
+    'passage_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quran_progress (id)',
+    ),
+  );
+  static const VerificationMeta _sessionTypeMeta = const VerificationMeta(
+    'sessionType',
+  );
+  @override
+  late final GeneratedColumn<String> sessionType = GeneratedColumn<String>(
+    'session_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _surahNumberMeta = const VerificationMeta(
+    'surahNumber',
+  );
+  @override
+  late final GeneratedColumn<int> surahNumber = GeneratedColumn<int>(
+    'surah_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ayahFromMeta = const VerificationMeta(
+    'ayahFrom',
+  );
+  @override
+  late final GeneratedColumn<int> ayahFrom = GeneratedColumn<int>(
+    'ayah_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ayahToMeta = const VerificationMeta('ayahTo');
+  @override
+  late final GeneratedColumn<int> ayahTo = GeneratedColumn<int>(
+    'ayah_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('completed'),
+  );
+  static const VerificationMeta _outcomeMeta = const VerificationMeta(
+    'outcome',
+  );
+  @override
+  late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
+    'outcome',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mistakesCountMeta = const VerificationMeta(
+    'mistakesCount',
+  );
+  @override
+  late final GeneratedColumn<int> mistakesCount = GeneratedColumn<int>(
+    'mistakes_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _difficultRangeMeta = const VerificationMeta(
+    'difficultRange',
+  );
+  @override
+  late final GeneratedColumn<String> difficultRange = GeneratedColumn<String>(
+    'difficult_range',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    passageId,
+    sessionType,
+    surahNumber,
+    ayahFrom,
+    ayahTo,
+    startedAt,
+    endedAt,
+    durationSeconds,
+    status,
+    outcome,
+    mistakesCount,
+    difficultRange,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quran_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuranSessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('passage_id')) {
+      context.handle(
+        _passageIdMeta,
+        passageId.isAcceptableOrUnknown(data['passage_id']!, _passageIdMeta),
+      );
+    }
+    if (data.containsKey('session_type')) {
+      context.handle(
+        _sessionTypeMeta,
+        sessionType.isAcceptableOrUnknown(
+          data['session_type']!,
+          _sessionTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionTypeMeta);
+    }
+    if (data.containsKey('surah_number')) {
+      context.handle(
+        _surahNumberMeta,
+        surahNumber.isAcceptableOrUnknown(
+          data['surah_number']!,
+          _surahNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ayah_from')) {
+      context.handle(
+        _ayahFromMeta,
+        ayahFrom.isAcceptableOrUnknown(data['ayah_from']!, _ayahFromMeta),
+      );
+    }
+    if (data.containsKey('ayah_to')) {
+      context.handle(
+        _ayahToMeta,
+        ayahTo.isAcceptableOrUnknown(data['ayah_to']!, _ayahToMeta),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('outcome')) {
+      context.handle(
+        _outcomeMeta,
+        outcome.isAcceptableOrUnknown(data['outcome']!, _outcomeMeta),
+      );
+    }
+    if (data.containsKey('mistakes_count')) {
+      context.handle(
+        _mistakesCountMeta,
+        mistakesCount.isAcceptableOrUnknown(
+          data['mistakes_count']!,
+          _mistakesCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('difficult_range')) {
+      context.handle(
+        _difficultRangeMeta,
+        difficultRange.isAcceptableOrUnknown(
+          data['difficult_range']!,
+          _difficultRangeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuranSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuranSessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      passageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage_id'],
+      ),
+      sessionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_type'],
+      )!,
+      surahNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}surah_number'],
+      ),
+      ayahFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ayah_from'],
+      ),
+      ayahTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ayah_to'],
+      ),
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      outcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome'],
+      ),
+      mistakesCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mistakes_count'],
+      )!,
+      difficultRange: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficult_range'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      )!,
+    );
+  }
+
+  @override
+  $QuranSessionsTable createAlias(String alias) {
+    return $QuranSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class QuranSessionRow extends DataClass implements Insertable<QuranSessionRow> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Reserved for future multi-user support; null in single-user local v1.
+  final String? ownerId;
+
+  /// Creation timestamp (UTC).
+  final DateTime createdAt;
+
+  /// Last modification timestamp (UTC).
+  final DateTime updatedAt;
+
+  /// Soft-delete tombstone (UTC); null while active.
+  final DateTime? deletedAt;
+
+  /// Future sync state: `local_only`, `pending_sync`, `synced`, `conflict`.
+  final String syncStatus;
+  final String? passageId;
+
+  /// `memorization`, `revision`, `recitation`, `reading`, `listening`.
+  final String sessionType;
+  final int? surahNumber;
+  final int? ayahFrom;
+  final int? ayahTo;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final int durationSeconds;
+
+  /// `active`, `completed`, `interrupted`.
+  final String status;
+
+  /// `excellent`, `good`, `difficult`, `failed` (when applicable).
+  final String? outcome;
+  final int mistakesCount;
+  final String? difficultRange;
+  final String notes;
+  const QuranSessionRow({
+    required this.id,
+    this.ownerId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncStatus,
+    this.passageId,
+    required this.sessionType,
+    this.surahNumber,
+    this.ayahFrom,
+    this.ayahTo,
+    required this.startedAt,
+    this.endedAt,
+    required this.durationSeconds,
+    required this.status,
+    this.outcome,
+    required this.mistakesCount,
+    this.difficultRange,
+    required this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || passageId != null) {
+      map['passage_id'] = Variable<String>(passageId);
+    }
+    map['session_type'] = Variable<String>(sessionType);
+    if (!nullToAbsent || surahNumber != null) {
+      map['surah_number'] = Variable<int>(surahNumber);
+    }
+    if (!nullToAbsent || ayahFrom != null) {
+      map['ayah_from'] = Variable<int>(ayahFrom);
+    }
+    if (!nullToAbsent || ayahTo != null) {
+      map['ayah_to'] = Variable<int>(ayahTo);
+    }
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    map['duration_seconds'] = Variable<int>(durationSeconds);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || outcome != null) {
+      map['outcome'] = Variable<String>(outcome);
+    }
+    map['mistakes_count'] = Variable<int>(mistakesCount);
+    if (!nullToAbsent || difficultRange != null) {
+      map['difficult_range'] = Variable<String>(difficultRange);
+    }
+    map['notes'] = Variable<String>(notes);
+    return map;
+  }
+
+  QuranSessionsCompanion toCompanion(bool nullToAbsent) {
+    return QuranSessionsCompanion(
+      id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      passageId: passageId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passageId),
+      sessionType: Value(sessionType),
+      surahNumber: surahNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(surahNumber),
+      ayahFrom: ayahFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ayahFrom),
+      ayahTo: ayahTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ayahTo),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      durationSeconds: Value(durationSeconds),
+      status: Value(status),
+      outcome: outcome == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outcome),
+      mistakesCount: Value(mistakesCount),
+      difficultRange: difficultRange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficultRange),
+      notes: Value(notes),
+    );
+  }
+
+  factory QuranSessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuranSessionRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      passageId: serializer.fromJson<String?>(json['passageId']),
+      sessionType: serializer.fromJson<String>(json['sessionType']),
+      surahNumber: serializer.fromJson<int?>(json['surahNumber']),
+      ayahFrom: serializer.fromJson<int?>(json['ayahFrom']),
+      ayahTo: serializer.fromJson<int?>(json['ayahTo']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+      durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
+      status: serializer.fromJson<String>(json['status']),
+      outcome: serializer.fromJson<String?>(json['outcome']),
+      mistakesCount: serializer.fromJson<int>(json['mistakesCount']),
+      difficultRange: serializer.fromJson<String?>(json['difficultRange']),
+      notes: serializer.fromJson<String>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'passageId': serializer.toJson<String?>(passageId),
+      'sessionType': serializer.toJson<String>(sessionType),
+      'surahNumber': serializer.toJson<int?>(surahNumber),
+      'ayahFrom': serializer.toJson<int?>(ayahFrom),
+      'ayahTo': serializer.toJson<int?>(ayahTo),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+      'durationSeconds': serializer.toJson<int>(durationSeconds),
+      'status': serializer.toJson<String>(status),
+      'outcome': serializer.toJson<String?>(outcome),
+      'mistakesCount': serializer.toJson<int>(mistakesCount),
+      'difficultRange': serializer.toJson<String?>(difficultRange),
+      'notes': serializer.toJson<String>(notes),
+    };
+  }
+
+  QuranSessionRow copyWith({
+    String? id,
+    Value<String?> ownerId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? syncStatus,
+    Value<String?> passageId = const Value.absent(),
+    String? sessionType,
+    Value<int?> surahNumber = const Value.absent(),
+    Value<int?> ayahFrom = const Value.absent(),
+    Value<int?> ayahTo = const Value.absent(),
+    DateTime? startedAt,
+    Value<DateTime?> endedAt = const Value.absent(),
+    int? durationSeconds,
+    String? status,
+    Value<String?> outcome = const Value.absent(),
+    int? mistakesCount,
+    Value<String?> difficultRange = const Value.absent(),
+    String? notes,
+  }) => QuranSessionRow(
+    id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    passageId: passageId.present ? passageId.value : this.passageId,
+    sessionType: sessionType ?? this.sessionType,
+    surahNumber: surahNumber.present ? surahNumber.value : this.surahNumber,
+    ayahFrom: ayahFrom.present ? ayahFrom.value : this.ayahFrom,
+    ayahTo: ayahTo.present ? ayahTo.value : this.ayahTo,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    durationSeconds: durationSeconds ?? this.durationSeconds,
+    status: status ?? this.status,
+    outcome: outcome.present ? outcome.value : this.outcome,
+    mistakesCount: mistakesCount ?? this.mistakesCount,
+    difficultRange: difficultRange.present
+        ? difficultRange.value
+        : this.difficultRange,
+    notes: notes ?? this.notes,
+  );
+  QuranSessionRow copyWithCompanion(QuranSessionsCompanion data) {
+    return QuranSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      passageId: data.passageId.present ? data.passageId.value : this.passageId,
+      sessionType: data.sessionType.present
+          ? data.sessionType.value
+          : this.sessionType,
+      surahNumber: data.surahNumber.present
+          ? data.surahNumber.value
+          : this.surahNumber,
+      ayahFrom: data.ayahFrom.present ? data.ayahFrom.value : this.ayahFrom,
+      ayahTo: data.ayahTo.present ? data.ayahTo.value : this.ayahTo,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      status: data.status.present ? data.status.value : this.status,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      mistakesCount: data.mistakesCount.present
+          ? data.mistakesCount.value
+          : this.mistakesCount,
+      difficultRange: data.difficultRange.present
+          ? data.difficultRange.value
+          : this.difficultRange,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranSessionRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('passageId: $passageId, ')
+          ..write('sessionType: $sessionType, ')
+          ..write('surahNumber: $surahNumber, ')
+          ..write('ayahFrom: $ayahFrom, ')
+          ..write('ayahTo: $ayahTo, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('status: $status, ')
+          ..write('outcome: $outcome, ')
+          ..write('mistakesCount: $mistakesCount, ')
+          ..write('difficultRange: $difficultRange, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    passageId,
+    sessionType,
+    surahNumber,
+    ayahFrom,
+    ayahTo,
+    startedAt,
+    endedAt,
+    durationSeconds,
+    status,
+    outcome,
+    mistakesCount,
+    difficultRange,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuranSessionRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.passageId == this.passageId &&
+          other.sessionType == this.sessionType &&
+          other.surahNumber == this.surahNumber &&
+          other.ayahFrom == this.ayahFrom &&
+          other.ayahTo == this.ayahTo &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.durationSeconds == this.durationSeconds &&
+          other.status == this.status &&
+          other.outcome == this.outcome &&
+          other.mistakesCount == this.mistakesCount &&
+          other.difficultRange == this.difficultRange &&
+          other.notes == this.notes);
+}
+
+class QuranSessionsCompanion extends UpdateCompanion<QuranSessionRow> {
+  final Value<String> id;
+  final Value<String?> ownerId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<String?> passageId;
+  final Value<String> sessionType;
+  final Value<int?> surahNumber;
+  final Value<int?> ayahFrom;
+  final Value<int?> ayahTo;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> endedAt;
+  final Value<int> durationSeconds;
+  final Value<String> status;
+  final Value<String?> outcome;
+  final Value<int> mistakesCount;
+  final Value<String?> difficultRange;
+  final Value<String> notes;
+  final Value<int> rowid;
+  const QuranSessionsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.passageId = const Value.absent(),
+    this.sessionType = const Value.absent(),
+    this.surahNumber = const Value.absent(),
+    this.ayahFrom = const Value.absent(),
+    this.ayahTo = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.status = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.mistakesCount = const Value.absent(),
+    this.difficultRange = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuranSessionsCompanion.insert({
+    required String id,
+    this.ownerId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.passageId = const Value.absent(),
+    required String sessionType,
+    this.surahNumber = const Value.absent(),
+    this.ayahFrom = const Value.absent(),
+    this.ayahTo = const Value.absent(),
+    required DateTime startedAt,
+    this.endedAt = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.status = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.mistakesCount = const Value.absent(),
+    this.difficultRange = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       sessionType = Value(sessionType),
+       startedAt = Value(startedAt);
+  static Insertable<QuranSessionRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<String>? passageId,
+    Expression<String>? sessionType,
+    Expression<int>? surahNumber,
+    Expression<int>? ayahFrom,
+    Expression<int>? ayahTo,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endedAt,
+    Expression<int>? durationSeconds,
+    Expression<String>? status,
+    Expression<String>? outcome,
+    Expression<int>? mistakesCount,
+    Expression<String>? difficultRange,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (passageId != null) 'passage_id': passageId,
+      if (sessionType != null) 'session_type': sessionType,
+      if (surahNumber != null) 'surah_number': surahNumber,
+      if (ayahFrom != null) 'ayah_from': ayahFrom,
+      if (ayahTo != null) 'ayah_to': ayahTo,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (status != null) 'status': status,
+      if (outcome != null) 'outcome': outcome,
+      if (mistakesCount != null) 'mistakes_count': mistakesCount,
+      if (difficultRange != null) 'difficult_range': difficultRange,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuranSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? ownerId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? syncStatus,
+    Value<String?>? passageId,
+    Value<String>? sessionType,
+    Value<int?>? surahNumber,
+    Value<int?>? ayahFrom,
+    Value<int?>? ayahTo,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? endedAt,
+    Value<int>? durationSeconds,
+    Value<String>? status,
+    Value<String?>? outcome,
+    Value<int>? mistakesCount,
+    Value<String?>? difficultRange,
+    Value<String>? notes,
+    Value<int>? rowid,
+  }) {
+    return QuranSessionsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      passageId: passageId ?? this.passageId,
+      sessionType: sessionType ?? this.sessionType,
+      surahNumber: surahNumber ?? this.surahNumber,
+      ayahFrom: ayahFrom ?? this.ayahFrom,
+      ayahTo: ayahTo ?? this.ayahTo,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      status: status ?? this.status,
+      outcome: outcome ?? this.outcome,
+      mistakesCount: mistakesCount ?? this.mistakesCount,
+      difficultRange: difficultRange ?? this.difficultRange,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (passageId.present) {
+      map['passage_id'] = Variable<String>(passageId.value);
+    }
+    if (sessionType.present) {
+      map['session_type'] = Variable<String>(sessionType.value);
+    }
+    if (surahNumber.present) {
+      map['surah_number'] = Variable<int>(surahNumber.value);
+    }
+    if (ayahFrom.present) {
+      map['ayah_from'] = Variable<int>(ayahFrom.value);
+    }
+    if (ayahTo.present) {
+      map['ayah_to'] = Variable<int>(ayahTo.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(outcome.value);
+    }
+    if (mistakesCount.present) {
+      map['mistakes_count'] = Variable<int>(mistakesCount.value);
+    }
+    if (difficultRange.present) {
+      map['difficult_range'] = Variable<String>(difficultRange.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('passageId: $passageId, ')
+          ..write('sessionType: $sessionType, ')
+          ..write('surahNumber: $surahNumber, ')
+          ..write('ayahFrom: $ayahFrom, ')
+          ..write('ayahTo: $ayahTo, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('status: $status, ')
+          ..write('outcome: $outcome, ')
+          ..write('mistakesCount: $mistakesCount, ')
+          ..write('difficultRange: $difficultRange, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuranRevisionHistoryTable extends QuranRevisionHistory
+    with TableInfo<$QuranRevisionHistoryTable, QuranRevisionHistoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuranRevisionHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local_only'),
+  );
+  static const VerificationMeta _passageIdMeta = const VerificationMeta(
+    'passageId',
+  );
+  @override
+  late final GeneratedColumn<String> passageId = GeneratedColumn<String>(
+    'passage_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quran_progress (id)',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quran_sessions (id)',
+    ),
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _outcomeMeta = const VerificationMeta(
+    'outcome',
+  );
+  @override
+  late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
+    'outcome',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mistakesCountMeta = const VerificationMeta(
+    'mistakesCount',
+  );
+  @override
+  late final GeneratedColumn<int> mistakesCount = GeneratedColumn<int>(
+    'mistakes_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _difficultRangeMeta = const VerificationMeta(
+    'difficultRange',
+  );
+  @override
+  late final GeneratedColumn<String> difficultRange = GeneratedColumn<String>(
+    'difficult_range',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _previousIntervalDaysMeta =
+      const VerificationMeta('previousIntervalDays');
+  @override
+  late final GeneratedColumn<int> previousIntervalDays = GeneratedColumn<int>(
+    'previous_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _newIntervalDaysMeta = const VerificationMeta(
+    'newIntervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> newIntervalDays = GeneratedColumn<int>(
+    'new_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _scheduledNextAtMeta = const VerificationMeta(
+    'scheduledNextAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scheduledNextAt =
+      GeneratedColumn<DateTime>(
+        'scheduled_next_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    passageId,
+    sessionId,
+    reviewedAt,
+    outcome,
+    mistakesCount,
+    difficultRange,
+    durationSeconds,
+    previousIntervalDays,
+    newIntervalDays,
+    scheduledNextAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quran_revision_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuranRevisionHistoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('passage_id')) {
+      context.handle(
+        _passageIdMeta,
+        passageId.isAcceptableOrUnknown(data['passage_id']!, _passageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passageIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtMeta);
+    }
+    if (data.containsKey('outcome')) {
+      context.handle(
+        _outcomeMeta,
+        outcome.isAcceptableOrUnknown(data['outcome']!, _outcomeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outcomeMeta);
+    }
+    if (data.containsKey('mistakes_count')) {
+      context.handle(
+        _mistakesCountMeta,
+        mistakesCount.isAcceptableOrUnknown(
+          data['mistakes_count']!,
+          _mistakesCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('difficult_range')) {
+      context.handle(
+        _difficultRangeMeta,
+        difficultRange.isAcceptableOrUnknown(
+          data['difficult_range']!,
+          _difficultRangeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('previous_interval_days')) {
+      context.handle(
+        _previousIntervalDaysMeta,
+        previousIntervalDays.isAcceptableOrUnknown(
+          data['previous_interval_days']!,
+          _previousIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_interval_days')) {
+      context.handle(
+        _newIntervalDaysMeta,
+        newIntervalDays.isAcceptableOrUnknown(
+          data['new_interval_days']!,
+          _newIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scheduled_next_at')) {
+      context.handle(
+        _scheduledNextAtMeta,
+        scheduledNextAt.isAcceptableOrUnknown(
+          data['scheduled_next_at']!,
+          _scheduledNextAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledNextAtMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuranRevisionHistoryRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuranRevisionHistoryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      passageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+      outcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome'],
+      )!,
+      mistakesCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mistakes_count'],
+      )!,
+      difficultRange: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficult_range'],
+      ),
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      )!,
+      previousIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_interval_days'],
+      )!,
+      newIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_interval_days'],
+      )!,
+      scheduledNextAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_next_at'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      )!,
+    );
+  }
+
+  @override
+  $QuranRevisionHistoryTable createAlias(String alias) {
+    return $QuranRevisionHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class QuranRevisionHistoryRow extends DataClass
+    implements Insertable<QuranRevisionHistoryRow> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Reserved for future multi-user support; null in single-user local v1.
+  final String? ownerId;
+
+  /// Creation timestamp (UTC).
+  final DateTime createdAt;
+
+  /// Last modification timestamp (UTC).
+  final DateTime updatedAt;
+
+  /// Soft-delete tombstone (UTC); null while active.
+  final DateTime? deletedAt;
+
+  /// Future sync state: `local_only`, `pending_sync`, `synced`, `conflict`.
+  final String syncStatus;
+  final String passageId;
+  final String? sessionId;
+  final DateTime reviewedAt;
+
+  /// `excellent`, `good`, `difficult`, `failed`.
+  final String outcome;
+  final int mistakesCount;
+  final String? difficultRange;
+  final int durationSeconds;
+  final int previousIntervalDays;
+  final int newIntervalDays;
+  final DateTime scheduledNextAt;
+  final String notes;
+  const QuranRevisionHistoryRow({
+    required this.id,
+    this.ownerId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncStatus,
+    required this.passageId,
+    this.sessionId,
+    required this.reviewedAt,
+    required this.outcome,
+    required this.mistakesCount,
+    this.difficultRange,
+    required this.durationSeconds,
+    required this.previousIntervalDays,
+    required this.newIntervalDays,
+    required this.scheduledNextAt,
+    required this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['passage_id'] = Variable<String>(passageId);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    map['outcome'] = Variable<String>(outcome);
+    map['mistakes_count'] = Variable<int>(mistakesCount);
+    if (!nullToAbsent || difficultRange != null) {
+      map['difficult_range'] = Variable<String>(difficultRange);
+    }
+    map['duration_seconds'] = Variable<int>(durationSeconds);
+    map['previous_interval_days'] = Variable<int>(previousIntervalDays);
+    map['new_interval_days'] = Variable<int>(newIntervalDays);
+    map['scheduled_next_at'] = Variable<DateTime>(scheduledNextAt);
+    map['notes'] = Variable<String>(notes);
+    return map;
+  }
+
+  QuranRevisionHistoryCompanion toCompanion(bool nullToAbsent) {
+    return QuranRevisionHistoryCompanion(
+      id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      passageId: Value(passageId),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      reviewedAt: Value(reviewedAt),
+      outcome: Value(outcome),
+      mistakesCount: Value(mistakesCount),
+      difficultRange: difficultRange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficultRange),
+      durationSeconds: Value(durationSeconds),
+      previousIntervalDays: Value(previousIntervalDays),
+      newIntervalDays: Value(newIntervalDays),
+      scheduledNextAt: Value(scheduledNextAt),
+      notes: Value(notes),
+    );
+  }
+
+  factory QuranRevisionHistoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuranRevisionHistoryRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      passageId: serializer.fromJson<String>(json['passageId']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      reviewedAt: serializer.fromJson<DateTime>(json['reviewedAt']),
+      outcome: serializer.fromJson<String>(json['outcome']),
+      mistakesCount: serializer.fromJson<int>(json['mistakesCount']),
+      difficultRange: serializer.fromJson<String?>(json['difficultRange']),
+      durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
+      previousIntervalDays: serializer.fromJson<int>(
+        json['previousIntervalDays'],
+      ),
+      newIntervalDays: serializer.fromJson<int>(json['newIntervalDays']),
+      scheduledNextAt: serializer.fromJson<DateTime>(json['scheduledNextAt']),
+      notes: serializer.fromJson<String>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'passageId': serializer.toJson<String>(passageId),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'reviewedAt': serializer.toJson<DateTime>(reviewedAt),
+      'outcome': serializer.toJson<String>(outcome),
+      'mistakesCount': serializer.toJson<int>(mistakesCount),
+      'difficultRange': serializer.toJson<String?>(difficultRange),
+      'durationSeconds': serializer.toJson<int>(durationSeconds),
+      'previousIntervalDays': serializer.toJson<int>(previousIntervalDays),
+      'newIntervalDays': serializer.toJson<int>(newIntervalDays),
+      'scheduledNextAt': serializer.toJson<DateTime>(scheduledNextAt),
+      'notes': serializer.toJson<String>(notes),
+    };
+  }
+
+  QuranRevisionHistoryRow copyWith({
+    String? id,
+    Value<String?> ownerId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? syncStatus,
+    String? passageId,
+    Value<String?> sessionId = const Value.absent(),
+    DateTime? reviewedAt,
+    String? outcome,
+    int? mistakesCount,
+    Value<String?> difficultRange = const Value.absent(),
+    int? durationSeconds,
+    int? previousIntervalDays,
+    int? newIntervalDays,
+    DateTime? scheduledNextAt,
+    String? notes,
+  }) => QuranRevisionHistoryRow(
+    id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    passageId: passageId ?? this.passageId,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+    outcome: outcome ?? this.outcome,
+    mistakesCount: mistakesCount ?? this.mistakesCount,
+    difficultRange: difficultRange.present
+        ? difficultRange.value
+        : this.difficultRange,
+    durationSeconds: durationSeconds ?? this.durationSeconds,
+    previousIntervalDays: previousIntervalDays ?? this.previousIntervalDays,
+    newIntervalDays: newIntervalDays ?? this.newIntervalDays,
+    scheduledNextAt: scheduledNextAt ?? this.scheduledNextAt,
+    notes: notes ?? this.notes,
+  );
+  QuranRevisionHistoryRow copyWithCompanion(
+    QuranRevisionHistoryCompanion data,
+  ) {
+    return QuranRevisionHistoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      passageId: data.passageId.present ? data.passageId.value : this.passageId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      mistakesCount: data.mistakesCount.present
+          ? data.mistakesCount.value
+          : this.mistakesCount,
+      difficultRange: data.difficultRange.present
+          ? data.difficultRange.value
+          : this.difficultRange,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      previousIntervalDays: data.previousIntervalDays.present
+          ? data.previousIntervalDays.value
+          : this.previousIntervalDays,
+      newIntervalDays: data.newIntervalDays.present
+          ? data.newIntervalDays.value
+          : this.newIntervalDays,
+      scheduledNextAt: data.scheduledNextAt.present
+          ? data.scheduledNextAt.value
+          : this.scheduledNextAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranRevisionHistoryRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('passageId: $passageId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('outcome: $outcome, ')
+          ..write('mistakesCount: $mistakesCount, ')
+          ..write('difficultRange: $difficultRange, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('previousIntervalDays: $previousIntervalDays, ')
+          ..write('newIntervalDays: $newIntervalDays, ')
+          ..write('scheduledNextAt: $scheduledNextAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    passageId,
+    sessionId,
+    reviewedAt,
+    outcome,
+    mistakesCount,
+    difficultRange,
+    durationSeconds,
+    previousIntervalDays,
+    newIntervalDays,
+    scheduledNextAt,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuranRevisionHistoryRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.passageId == this.passageId &&
+          other.sessionId == this.sessionId &&
+          other.reviewedAt == this.reviewedAt &&
+          other.outcome == this.outcome &&
+          other.mistakesCount == this.mistakesCount &&
+          other.difficultRange == this.difficultRange &&
+          other.durationSeconds == this.durationSeconds &&
+          other.previousIntervalDays == this.previousIntervalDays &&
+          other.newIntervalDays == this.newIntervalDays &&
+          other.scheduledNextAt == this.scheduledNextAt &&
+          other.notes == this.notes);
+}
+
+class QuranRevisionHistoryCompanion
+    extends UpdateCompanion<QuranRevisionHistoryRow> {
+  final Value<String> id;
+  final Value<String?> ownerId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<String> passageId;
+  final Value<String?> sessionId;
+  final Value<DateTime> reviewedAt;
+  final Value<String> outcome;
+  final Value<int> mistakesCount;
+  final Value<String?> difficultRange;
+  final Value<int> durationSeconds;
+  final Value<int> previousIntervalDays;
+  final Value<int> newIntervalDays;
+  final Value<DateTime> scheduledNextAt;
+  final Value<String> notes;
+  final Value<int> rowid;
+  const QuranRevisionHistoryCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.passageId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.mistakesCount = const Value.absent(),
+    this.difficultRange = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.previousIntervalDays = const Value.absent(),
+    this.newIntervalDays = const Value.absent(),
+    this.scheduledNextAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuranRevisionHistoryCompanion.insert({
+    required String id,
+    this.ownerId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required String passageId,
+    this.sessionId = const Value.absent(),
+    required DateTime reviewedAt,
+    required String outcome,
+    this.mistakesCount = const Value.absent(),
+    this.difficultRange = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.previousIntervalDays = const Value.absent(),
+    this.newIntervalDays = const Value.absent(),
+    required DateTime scheduledNextAt,
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       passageId = Value(passageId),
+       reviewedAt = Value(reviewedAt),
+       outcome = Value(outcome),
+       scheduledNextAt = Value(scheduledNextAt);
+  static Insertable<QuranRevisionHistoryRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<String>? passageId,
+    Expression<String>? sessionId,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? outcome,
+    Expression<int>? mistakesCount,
+    Expression<String>? difficultRange,
+    Expression<int>? durationSeconds,
+    Expression<int>? previousIntervalDays,
+    Expression<int>? newIntervalDays,
+    Expression<DateTime>? scheduledNextAt,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (passageId != null) 'passage_id': passageId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (outcome != null) 'outcome': outcome,
+      if (mistakesCount != null) 'mistakes_count': mistakesCount,
+      if (difficultRange != null) 'difficult_range': difficultRange,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (previousIntervalDays != null)
+        'previous_interval_days': previousIntervalDays,
+      if (newIntervalDays != null) 'new_interval_days': newIntervalDays,
+      if (scheduledNextAt != null) 'scheduled_next_at': scheduledNextAt,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuranRevisionHistoryCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? ownerId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? syncStatus,
+    Value<String>? passageId,
+    Value<String?>? sessionId,
+    Value<DateTime>? reviewedAt,
+    Value<String>? outcome,
+    Value<int>? mistakesCount,
+    Value<String?>? difficultRange,
+    Value<int>? durationSeconds,
+    Value<int>? previousIntervalDays,
+    Value<int>? newIntervalDays,
+    Value<DateTime>? scheduledNextAt,
+    Value<String>? notes,
+    Value<int>? rowid,
+  }) {
+    return QuranRevisionHistoryCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      passageId: passageId ?? this.passageId,
+      sessionId: sessionId ?? this.sessionId,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      outcome: outcome ?? this.outcome,
+      mistakesCount: mistakesCount ?? this.mistakesCount,
+      difficultRange: difficultRange ?? this.difficultRange,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      previousIntervalDays: previousIntervalDays ?? this.previousIntervalDays,
+      newIntervalDays: newIntervalDays ?? this.newIntervalDays,
+      scheduledNextAt: scheduledNextAt ?? this.scheduledNextAt,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (passageId.present) {
+      map['passage_id'] = Variable<String>(passageId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(outcome.value);
+    }
+    if (mistakesCount.present) {
+      map['mistakes_count'] = Variable<int>(mistakesCount.value);
+    }
+    if (difficultRange.present) {
+      map['difficult_range'] = Variable<String>(difficultRange.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (previousIntervalDays.present) {
+      map['previous_interval_days'] = Variable<int>(previousIntervalDays.value);
+    }
+    if (newIntervalDays.present) {
+      map['new_interval_days'] = Variable<int>(newIntervalDays.value);
+    }
+    if (scheduledNextAt.present) {
+      map['scheduled_next_at'] = Variable<DateTime>(scheduledNextAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranRevisionHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('passageId: $passageId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('outcome: $outcome, ')
+          ..write('mistakesCount: $mistakesCount, ')
+          ..write('difficultRange: $difficultRange, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('previousIntervalDays: $previousIntervalDays, ')
+          ..write('newIntervalDays: $newIntervalDays, ')
+          ..write('scheduledNextAt: $scheduledNextAt, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuranPreferencesTable extends QuranPreferences
+    with TableInfo<$QuranPreferencesTable, QuranPreferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuranPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local_only'),
+  );
+  static const VerificationMeta _mushafEditionMeta = const VerificationMeta(
+    'mushafEdition',
+  );
+  @override
+  late final GeneratedColumn<String> mushafEdition = GeneratedColumn<String>(
+    'mushaf_edition',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('madinah_hafs_asim'),
+  );
+  static const VerificationMeta _excellentFactorMeta = const VerificationMeta(
+    'excellentFactor',
+  );
+  @override
+  late final GeneratedColumn<double> excellentFactor = GeneratedColumn<double>(
+    'excellent_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2.0),
+  );
+  static const VerificationMeta _goodFactorMeta = const VerificationMeta(
+    'goodFactor',
+  );
+  @override
+  late final GeneratedColumn<double> goodFactor = GeneratedColumn<double>(
+    'good_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1.3),
+  );
+  static const VerificationMeta _difficultFactorMeta = const VerificationMeta(
+    'difficultFactor',
+  );
+  @override
+  late final GeneratedColumn<double> difficultFactor = GeneratedColumn<double>(
+    'difficult_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.7),
+  );
+  static const VerificationMeta _failedIntervalDaysMeta =
+      const VerificationMeta('failedIntervalDays');
+  @override
+  late final GeneratedColumn<int> failedIntervalDays = GeneratedColumn<int>(
+    'failed_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _initialIntervalDaysMeta =
+      const VerificationMeta('initialIntervalDays');
+  @override
+  late final GeneratedColumn<int> initialIntervalDays = GeneratedColumn<int>(
+    'initial_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _maxIntervalDaysMeta = const VerificationMeta(
+    'maxIntervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> maxIntervalDays = GeneratedColumn<int>(
+    'max_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(60),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    mushafEdition,
+    excellentFactor,
+    goodFactor,
+    difficultFactor,
+    failedIntervalDays,
+    initialIntervalDays,
+    maxIntervalDays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quran_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuranPreferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('mushaf_edition')) {
+      context.handle(
+        _mushafEditionMeta,
+        mushafEdition.isAcceptableOrUnknown(
+          data['mushaf_edition']!,
+          _mushafEditionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('excellent_factor')) {
+      context.handle(
+        _excellentFactorMeta,
+        excellentFactor.isAcceptableOrUnknown(
+          data['excellent_factor']!,
+          _excellentFactorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('good_factor')) {
+      context.handle(
+        _goodFactorMeta,
+        goodFactor.isAcceptableOrUnknown(data['good_factor']!, _goodFactorMeta),
+      );
+    }
+    if (data.containsKey('difficult_factor')) {
+      context.handle(
+        _difficultFactorMeta,
+        difficultFactor.isAcceptableOrUnknown(
+          data['difficult_factor']!,
+          _difficultFactorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('failed_interval_days')) {
+      context.handle(
+        _failedIntervalDaysMeta,
+        failedIntervalDays.isAcceptableOrUnknown(
+          data['failed_interval_days']!,
+          _failedIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('initial_interval_days')) {
+      context.handle(
+        _initialIntervalDaysMeta,
+        initialIntervalDays.isAcceptableOrUnknown(
+          data['initial_interval_days']!,
+          _initialIntervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_interval_days')) {
+      context.handle(
+        _maxIntervalDaysMeta,
+        maxIntervalDays.isAcceptableOrUnknown(
+          data['max_interval_days']!,
+          _maxIntervalDaysMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuranPreferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuranPreferenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      mushafEdition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mushaf_edition'],
+      )!,
+      excellentFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}excellent_factor'],
+      )!,
+      goodFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}good_factor'],
+      )!,
+      difficultFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difficult_factor'],
+      )!,
+      failedIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}failed_interval_days'],
+      )!,
+      initialIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}initial_interval_days'],
+      )!,
+      maxIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_interval_days'],
+      )!,
+    );
+  }
+
+  @override
+  $QuranPreferencesTable createAlias(String alias) {
+    return $QuranPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class QuranPreferenceRow extends DataClass
+    implements Insertable<QuranPreferenceRow> {
+  /// UUID v4 primary key.
+  final String id;
+
+  /// Reserved for future multi-user support; null in single-user local v1.
+  final String? ownerId;
+
+  /// Creation timestamp (UTC).
+  final DateTime createdAt;
+
+  /// Last modification timestamp (UTC).
+  final DateTime updatedAt;
+
+  /// Soft-delete tombstone (UTC); null while active.
+  final DateTime? deletedAt;
+
+  /// Future sync state: `local_only`, `pending_sync`, `synced`, `conflict`.
+  final String syncStatus;
+  final String mushafEdition;
+  final double excellentFactor;
+  final double goodFactor;
+  final double difficultFactor;
+  final int failedIntervalDays;
+  final int initialIntervalDays;
+  final int maxIntervalDays;
+  const QuranPreferenceRow({
+    required this.id,
+    this.ownerId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.syncStatus,
+    required this.mushafEdition,
+    required this.excellentFactor,
+    required this.goodFactor,
+    required this.difficultFactor,
+    required this.failedIntervalDays,
+    required this.initialIntervalDays,
+    required this.maxIntervalDays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['mushaf_edition'] = Variable<String>(mushafEdition);
+    map['excellent_factor'] = Variable<double>(excellentFactor);
+    map['good_factor'] = Variable<double>(goodFactor);
+    map['difficult_factor'] = Variable<double>(difficultFactor);
+    map['failed_interval_days'] = Variable<int>(failedIntervalDays);
+    map['initial_interval_days'] = Variable<int>(initialIntervalDays);
+    map['max_interval_days'] = Variable<int>(maxIntervalDays);
+    return map;
+  }
+
+  QuranPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return QuranPreferencesCompanion(
+      id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncStatus: Value(syncStatus),
+      mushafEdition: Value(mushafEdition),
+      excellentFactor: Value(excellentFactor),
+      goodFactor: Value(goodFactor),
+      difficultFactor: Value(difficultFactor),
+      failedIntervalDays: Value(failedIntervalDays),
+      initialIntervalDays: Value(initialIntervalDays),
+      maxIntervalDays: Value(maxIntervalDays),
+    );
+  }
+
+  factory QuranPreferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuranPreferenceRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      mushafEdition: serializer.fromJson<String>(json['mushafEdition']),
+      excellentFactor: serializer.fromJson<double>(json['excellentFactor']),
+      goodFactor: serializer.fromJson<double>(json['goodFactor']),
+      difficultFactor: serializer.fromJson<double>(json['difficultFactor']),
+      failedIntervalDays: serializer.fromJson<int>(json['failedIntervalDays']),
+      initialIntervalDays: serializer.fromJson<int>(
+        json['initialIntervalDays'],
+      ),
+      maxIntervalDays: serializer.fromJson<int>(json['maxIntervalDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'mushafEdition': serializer.toJson<String>(mushafEdition),
+      'excellentFactor': serializer.toJson<double>(excellentFactor),
+      'goodFactor': serializer.toJson<double>(goodFactor),
+      'difficultFactor': serializer.toJson<double>(difficultFactor),
+      'failedIntervalDays': serializer.toJson<int>(failedIntervalDays),
+      'initialIntervalDays': serializer.toJson<int>(initialIntervalDays),
+      'maxIntervalDays': serializer.toJson<int>(maxIntervalDays),
+    };
+  }
+
+  QuranPreferenceRow copyWith({
+    String? id,
+    Value<String?> ownerId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? syncStatus,
+    String? mushafEdition,
+    double? excellentFactor,
+    double? goodFactor,
+    double? difficultFactor,
+    int? failedIntervalDays,
+    int? initialIntervalDays,
+    int? maxIntervalDays,
+  }) => QuranPreferenceRow(
+    id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    mushafEdition: mushafEdition ?? this.mushafEdition,
+    excellentFactor: excellentFactor ?? this.excellentFactor,
+    goodFactor: goodFactor ?? this.goodFactor,
+    difficultFactor: difficultFactor ?? this.difficultFactor,
+    failedIntervalDays: failedIntervalDays ?? this.failedIntervalDays,
+    initialIntervalDays: initialIntervalDays ?? this.initialIntervalDays,
+    maxIntervalDays: maxIntervalDays ?? this.maxIntervalDays,
+  );
+  QuranPreferenceRow copyWithCompanion(QuranPreferencesCompanion data) {
+    return QuranPreferenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      mushafEdition: data.mushafEdition.present
+          ? data.mushafEdition.value
+          : this.mushafEdition,
+      excellentFactor: data.excellentFactor.present
+          ? data.excellentFactor.value
+          : this.excellentFactor,
+      goodFactor: data.goodFactor.present
+          ? data.goodFactor.value
+          : this.goodFactor,
+      difficultFactor: data.difficultFactor.present
+          ? data.difficultFactor.value
+          : this.difficultFactor,
+      failedIntervalDays: data.failedIntervalDays.present
+          ? data.failedIntervalDays.value
+          : this.failedIntervalDays,
+      initialIntervalDays: data.initialIntervalDays.present
+          ? data.initialIntervalDays.value
+          : this.initialIntervalDays,
+      maxIntervalDays: data.maxIntervalDays.present
+          ? data.maxIntervalDays.value
+          : this.maxIntervalDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranPreferenceRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('mushafEdition: $mushafEdition, ')
+          ..write('excellentFactor: $excellentFactor, ')
+          ..write('goodFactor: $goodFactor, ')
+          ..write('difficultFactor: $difficultFactor, ')
+          ..write('failedIntervalDays: $failedIntervalDays, ')
+          ..write('initialIntervalDays: $initialIntervalDays, ')
+          ..write('maxIntervalDays: $maxIntervalDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    syncStatus,
+    mushafEdition,
+    excellentFactor,
+    goodFactor,
+    difficultFactor,
+    failedIntervalDays,
+    initialIntervalDays,
+    maxIntervalDays,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuranPreferenceRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncStatus == this.syncStatus &&
+          other.mushafEdition == this.mushafEdition &&
+          other.excellentFactor == this.excellentFactor &&
+          other.goodFactor == this.goodFactor &&
+          other.difficultFactor == this.difficultFactor &&
+          other.failedIntervalDays == this.failedIntervalDays &&
+          other.initialIntervalDays == this.initialIntervalDays &&
+          other.maxIntervalDays == this.maxIntervalDays);
+}
+
+class QuranPreferencesCompanion extends UpdateCompanion<QuranPreferenceRow> {
+  final Value<String> id;
+  final Value<String?> ownerId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> syncStatus;
+  final Value<String> mushafEdition;
+  final Value<double> excellentFactor;
+  final Value<double> goodFactor;
+  final Value<double> difficultFactor;
+  final Value<int> failedIntervalDays;
+  final Value<int> initialIntervalDays;
+  final Value<int> maxIntervalDays;
+  final Value<int> rowid;
+  const QuranPreferencesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.mushafEdition = const Value.absent(),
+    this.excellentFactor = const Value.absent(),
+    this.goodFactor = const Value.absent(),
+    this.difficultFactor = const Value.absent(),
+    this.failedIntervalDays = const Value.absent(),
+    this.initialIntervalDays = const Value.absent(),
+    this.maxIntervalDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuranPreferencesCompanion.insert({
+    required String id,
+    this.ownerId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.mushafEdition = const Value.absent(),
+    this.excellentFactor = const Value.absent(),
+    this.goodFactor = const Value.absent(),
+    this.difficultFactor = const Value.absent(),
+    this.failedIntervalDays = const Value.absent(),
+    this.initialIntervalDays = const Value.absent(),
+    this.maxIntervalDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<QuranPreferenceRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? syncStatus,
+    Expression<String>? mushafEdition,
+    Expression<double>? excellentFactor,
+    Expression<double>? goodFactor,
+    Expression<double>? difficultFactor,
+    Expression<int>? failedIntervalDays,
+    Expression<int>? initialIntervalDays,
+    Expression<int>? maxIntervalDays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (mushafEdition != null) 'mushaf_edition': mushafEdition,
+      if (excellentFactor != null) 'excellent_factor': excellentFactor,
+      if (goodFactor != null) 'good_factor': goodFactor,
+      if (difficultFactor != null) 'difficult_factor': difficultFactor,
+      if (failedIntervalDays != null)
+        'failed_interval_days': failedIntervalDays,
+      if (initialIntervalDays != null)
+        'initial_interval_days': initialIntervalDays,
+      if (maxIntervalDays != null) 'max_interval_days': maxIntervalDays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuranPreferencesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? ownerId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? syncStatus,
+    Value<String>? mushafEdition,
+    Value<double>? excellentFactor,
+    Value<double>? goodFactor,
+    Value<double>? difficultFactor,
+    Value<int>? failedIntervalDays,
+    Value<int>? initialIntervalDays,
+    Value<int>? maxIntervalDays,
+    Value<int>? rowid,
+  }) {
+    return QuranPreferencesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      mushafEdition: mushafEdition ?? this.mushafEdition,
+      excellentFactor: excellentFactor ?? this.excellentFactor,
+      goodFactor: goodFactor ?? this.goodFactor,
+      difficultFactor: difficultFactor ?? this.difficultFactor,
+      failedIntervalDays: failedIntervalDays ?? this.failedIntervalDays,
+      initialIntervalDays: initialIntervalDays ?? this.initialIntervalDays,
+      maxIntervalDays: maxIntervalDays ?? this.maxIntervalDays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (mushafEdition.present) {
+      map['mushaf_edition'] = Variable<String>(mushafEdition.value);
+    }
+    if (excellentFactor.present) {
+      map['excellent_factor'] = Variable<double>(excellentFactor.value);
+    }
+    if (goodFactor.present) {
+      map['good_factor'] = Variable<double>(goodFactor.value);
+    }
+    if (difficultFactor.present) {
+      map['difficult_factor'] = Variable<double>(difficultFactor.value);
+    }
+    if (failedIntervalDays.present) {
+      map['failed_interval_days'] = Variable<int>(failedIntervalDays.value);
+    }
+    if (initialIntervalDays.present) {
+      map['initial_interval_days'] = Variable<int>(initialIntervalDays.value);
+    }
+    if (maxIntervalDays.present) {
+      map['max_interval_days'] = Variable<int>(maxIntervalDays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuranPreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('mushafEdition: $mushafEdition, ')
+          ..write('excellentFactor: $excellentFactor, ')
+          ..write('goodFactor: $goodFactor, ')
+          ..write('difficultFactor: $difficultFactor, ')
+          ..write('failedIntervalDays: $failedIntervalDays, ')
+          ..write('initialIntervalDays: $initialIntervalDays, ')
+          ..write('maxIntervalDays: $maxIntervalDays, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -27214,6 +30444,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuranReadingLogsTable quranReadingLogs = $QuranReadingLogsTable(
     this,
   );
+  late final $QuranSessionsTable quranSessions = $QuranSessionsTable(this);
+  late final $QuranRevisionHistoryTable quranRevisionHistory =
+      $QuranRevisionHistoryTable(this);
+  late final $QuranPreferencesTable quranPreferences = $QuranPreferencesTable(
+    this,
+  );
   late final $HealthAppointmentsTable healthAppointments =
       $HealthAppointmentsTable(this);
   late final $HealthMedicationsTable healthMedications =
@@ -27484,6 +30720,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_quran_progress_surah',
     'CREATE INDEX idx_quran_progress_surah ON quran_progress (surah_number)',
   );
+  late final Index idxQuranProgressNextRev = Index(
+    'idx_quran_progress_next_rev',
+    'CREATE INDEX idx_quran_progress_next_rev ON quran_progress (next_revision_at)',
+  );
   late final Index idxQuranProgressDeletedAt = Index(
     'idx_quran_progress_deleted_at',
     'CREATE INDEX idx_quran_progress_deleted_at ON quran_progress (deleted_at)',
@@ -27507,6 +30747,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxQuranReadingLogsDeletedAt = Index(
     'idx_quran_reading_logs_deleted_at',
     'CREATE INDEX idx_quran_reading_logs_deleted_at ON quran_reading_logs (deleted_at)',
+  );
+  late final Index idxQuranSessionsType = Index(
+    'idx_quran_sessions_type',
+    'CREATE INDEX idx_quran_sessions_type ON quran_sessions (session_type)',
+  );
+  late final Index idxQuranSessionsStarted = Index(
+    'idx_quran_sessions_started',
+    'CREATE INDEX idx_quran_sessions_started ON quran_sessions (started_at)',
+  );
+  late final Index idxQuranSessionsDeletedAt = Index(
+    'idx_quran_sessions_deleted_at',
+    'CREATE INDEX idx_quran_sessions_deleted_at ON quran_sessions (deleted_at)',
+  );
+  late final Index idxQuranRevHistPassage = Index(
+    'idx_quran_rev_hist_passage',
+    'CREATE INDEX idx_quran_rev_hist_passage ON quran_revision_history (passage_id)',
+  );
+  late final Index idxQuranRevHistReviewed = Index(
+    'idx_quran_rev_hist_reviewed',
+    'CREATE INDEX idx_quran_rev_hist_reviewed ON quran_revision_history (reviewed_at)',
+  );
+  late final Index idxQuranRevHistDeletedAt = Index(
+    'idx_quran_rev_hist_deleted_at',
+    'CREATE INDEX idx_quran_rev_hist_deleted_at ON quran_revision_history (deleted_at)',
+  );
+  late final Index idxQuranPreferencesDeletedAt = Index(
+    'idx_quran_preferences_deleted_at',
+    'CREATE INDEX idx_quran_preferences_deleted_at ON quran_preferences (deleted_at)',
   );
   late final Index idxHealthAppointmentsAt = Index(
     'idx_health_appointments_at',
@@ -27569,6 +30837,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     quranRevisionLogs,
     quranTargets,
     quranReadingLogs,
+    quranSessions,
+    quranRevisionHistory,
+    quranPreferences,
     healthAppointments,
     healthMedications,
     healthRecords,
@@ -27639,12 +30910,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxAcademicNoteLinksTarget,
     idxAcademicNoteLinksDeletedAt,
     idxQuranProgressSurah,
+    idxQuranProgressNextRev,
     idxQuranProgressDeletedAt,
     idxQuranRevisionLogsDate,
     idxQuranRevisionLogsDeletedAt,
     idxQuranTargetsDeletedAt,
     idxQuranReadingLogsDate,
     idxQuranReadingLogsDeletedAt,
+    idxQuranSessionsType,
+    idxQuranSessionsStarted,
+    idxQuranSessionsDeletedAt,
+    idxQuranRevHistPassage,
+    idxQuranRevHistReviewed,
+    idxQuranRevHistDeletedAt,
+    idxQuranPreferencesDeletedAt,
     idxHealthAppointmentsAt,
     idxHealthAppointmentsDeletedAt,
     idxHealthMedicationsDeletedAt,
@@ -42784,7 +46063,14 @@ typedef $$QuranProgressTableCreateCompanionBuilder =
       required int ayahTo,
       required int totalAyahs,
       Value<String> status,
+      Value<String> masteryLevel,
+      Value<String> edition,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
       Value<DateTime?> lastRevisedAt,
+      Value<DateTime?> nextRevisionAt,
+      Value<int> intervalDays,
+      Value<int> revisionCount,
       Value<String> notes,
       Value<int> rowid,
     });
@@ -42802,10 +46088,70 @@ typedef $$QuranProgressTableUpdateCompanionBuilder =
       Value<int> ayahTo,
       Value<int> totalAyahs,
       Value<String> status,
+      Value<String> masteryLevel,
+      Value<String> edition,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
       Value<DateTime?> lastRevisedAt,
+      Value<DateTime?> nextRevisionAt,
+      Value<int> intervalDays,
+      Value<int> revisionCount,
       Value<String> notes,
       Value<int> rowid,
     });
+
+final class $$QuranProgressTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $QuranProgressTable, QuranProgressRow> {
+  $$QuranProgressTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$QuranSessionsTable, List<QuranSessionRow>>
+  _quranSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.quranSessions,
+    aliasName: 'quran_progress__id__quran_sessions__passage_id',
+  );
+
+  $$QuranSessionsTableProcessedTableManager get quranSessionsRefs {
+    final manager = $$QuranSessionsTableTableManager(
+      $_db,
+      $_db.quranSessions,
+    ).filter((f) => f.passageId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_quranSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $QuranRevisionHistoryTable,
+    List<QuranRevisionHistoryRow>
+  >
+  _quranRevisionHistoryRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.quranRevisionHistory,
+        aliasName: 'quran_progress__id__quran_revision_history__passage_id',
+      );
+
+  $$QuranRevisionHistoryTableProcessedTableManager
+  get quranRevisionHistoryRefs {
+    final manager = $$QuranRevisionHistoryTableTableManager(
+      $_db,
+      $_db.quranRevisionHistory,
+    ).filter((f) => f.passageId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _quranRevisionHistoryRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$QuranProgressTableFilterComposer
     extends Composer<_$AppDatabase, $QuranProgressTable> {
@@ -42876,8 +46222,43 @@ class $$QuranProgressTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get masteryLevel => $composableBuilder(
+    column: $table.masteryLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get edition => $composableBuilder(
+    column: $table.edition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get lastRevisedAt => $composableBuilder(
     column: $table.lastRevisedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextRevisionAt => $composableBuilder(
+    column: $table.nextRevisionAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revisionCount => $composableBuilder(
+    column: $table.revisionCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -42885,6 +46266,56 @@ class $$QuranProgressTableFilterComposer
     column: $table.notes,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> quranSessionsRefs(
+    Expression<bool> Function($$QuranSessionsTableFilterComposer f) f,
+  ) {
+    final $$QuranSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quranSessions,
+      getReferencedColumn: (t) => t.passageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.quranSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> quranRevisionHistoryRefs(
+    Expression<bool> Function($$QuranRevisionHistoryTableFilterComposer f) f,
+  ) {
+    final $$QuranRevisionHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quranRevisionHistory,
+      getReferencedColumn: (t) => t.passageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranRevisionHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.quranRevisionHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$QuranProgressTableOrderingComposer
@@ -42956,8 +46387,43 @@ class $$QuranProgressTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get masteryLevel => $composableBuilder(
+    column: $table.masteryLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get edition => $composableBuilder(
+    column: $table.edition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get lastRevisedAt => $composableBuilder(
     column: $table.lastRevisedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextRevisionAt => $composableBuilder(
+    column: $table.nextRevisionAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revisionCount => $composableBuilder(
+    column: $table.revisionCount,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -43018,13 +46484,95 @@ class $$QuranProgressTableAnnotationComposer
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
+  GeneratedColumn<String> get masteryLevel => $composableBuilder(
+    column: $table.masteryLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get edition =>
+      $composableBuilder(column: $table.edition, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get lastRevisedAt => $composableBuilder(
     column: $table.lastRevisedAt,
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get nextRevisionAt => $composableBuilder(
+    column: $table.nextRevisionAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get revisionCount => $composableBuilder(
+    column: $table.revisionCount,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  Expression<T> quranSessionsRefs<T extends Object>(
+    Expression<T> Function($$QuranSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$QuranSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quranSessions,
+      getReferencedColumn: (t) => t.passageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quranSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> quranRevisionHistoryRefs<T extends Object>(
+    Expression<T> Function($$QuranRevisionHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$QuranRevisionHistoryTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.quranRevisionHistory,
+          getReferencedColumn: (t) => t.passageId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuranRevisionHistoryTableAnnotationComposer(
+                $db: $db,
+                $table: $db.quranRevisionHistory,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$QuranProgressTableTableManager
@@ -43038,16 +46586,12 @@ class $$QuranProgressTableTableManager
           $$QuranProgressTableAnnotationComposer,
           $$QuranProgressTableCreateCompanionBuilder,
           $$QuranProgressTableUpdateCompanionBuilder,
-          (
-            QuranProgressRow,
-            BaseReferences<
-              _$AppDatabase,
-              $QuranProgressTable,
-              QuranProgressRow
-            >,
-          ),
+          (QuranProgressRow, $$QuranProgressTableReferences),
           QuranProgressRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({
+            bool quranSessionsRefs,
+            bool quranRevisionHistoryRefs,
+          })
         > {
   $$QuranProgressTableTableManager(_$AppDatabase db, $QuranProgressTable table)
     : super(
@@ -43074,7 +46618,14 @@ class $$QuranProgressTableTableManager
                 Value<int> ayahTo = const Value.absent(),
                 Value<int> totalAyahs = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String> masteryLevel = const Value.absent(),
+                Value<String> edition = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<DateTime?> lastRevisedAt = const Value.absent(),
+                Value<DateTime?> nextRevisionAt = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<int> revisionCount = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuranProgressCompanion(
@@ -43090,7 +46641,14 @@ class $$QuranProgressTableTableManager
                 ayahTo: ayahTo,
                 totalAyahs: totalAyahs,
                 status: status,
+                masteryLevel: masteryLevel,
+                edition: edition,
+                startedAt: startedAt,
+                completedAt: completedAt,
                 lastRevisedAt: lastRevisedAt,
+                nextRevisionAt: nextRevisionAt,
+                intervalDays: intervalDays,
+                revisionCount: revisionCount,
                 notes: notes,
                 rowid: rowid,
               ),
@@ -43108,7 +46666,14 @@ class $$QuranProgressTableTableManager
                 required int ayahTo,
                 required int totalAyahs,
                 Value<String> status = const Value.absent(),
+                Value<String> masteryLevel = const Value.absent(),
+                Value<String> edition = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<DateTime?> lastRevisedAt = const Value.absent(),
+                Value<DateTime?> nextRevisionAt = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<int> revisionCount = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuranProgressCompanion.insert(
@@ -43124,7 +46689,14 @@ class $$QuranProgressTableTableManager
                 ayahTo: ayahTo,
                 totalAyahs: totalAyahs,
                 status: status,
+                masteryLevel: masteryLevel,
+                edition: edition,
+                startedAt: startedAt,
+                completedAt: completedAt,
                 lastRevisedAt: lastRevisedAt,
+                nextRevisionAt: nextRevisionAt,
+                intervalDays: intervalDays,
+                revisionCount: revisionCount,
                 notes: notes,
                 rowid: rowid,
               ),
@@ -43132,15 +46704,65 @@ class $$QuranProgressTableTableManager
               .map(
                 (e) => (
                   e.readTable<$QuranProgressTable, QuranProgressRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $QuranProgressTable,
-                    QuranProgressRow
-                  >(db, table, e),
+                  $$QuranProgressTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({quranSessionsRefs = false, quranRevisionHistoryRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (quranSessionsRefs) db.quranSessions,
+                    if (quranRevisionHistoryRefs) db.quranRevisionHistory,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (quranSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuranProgressRow,
+                          $QuranProgressTable,
+                          QuranSessionRow,
+                          $QuranSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuranProgressTableReferences
+                              ._quranSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuranProgressTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quranSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'passage_id',
+                          typedResults: items,
+                        ),
+                      if (quranRevisionHistoryRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuranProgressRow,
+                          $QuranProgressTable,
+                          QuranRevisionHistoryRow,
+                          $QuranRevisionHistoryTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuranProgressTableReferences
+                              ._quranRevisionHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuranProgressTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quranRevisionHistoryRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'passage_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -43155,12 +46777,12 @@ typedef $$QuranProgressTableProcessedTableManager =
       $$QuranProgressTableAnnotationComposer,
       $$QuranProgressTableCreateCompanionBuilder,
       $$QuranProgressTableUpdateCompanionBuilder,
-      (
-        QuranProgressRow,
-        BaseReferences<_$AppDatabase, $QuranProgressTable, QuranProgressRow>,
-      ),
+      (QuranProgressRow, $$QuranProgressTableReferences),
       QuranProgressRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({
+        bool quranSessionsRefs,
+        bool quranRevisionHistoryRefs,
+      })
     >;
 typedef $$QuranRevisionLogsTableCreateCompanionBuilder =
     QuranRevisionLogsCompanion Function({
@@ -44178,6 +47800,1774 @@ typedef $$QuranReadingLogsTableProcessedTableManager =
         >,
       ),
       QuranReadingLogRow,
+      PrefetchHooks Function()
+    >;
+typedef $$QuranSessionsTableCreateCompanionBuilder =
+    QuranSessionsCompanion Function({
+      required String id,
+      Value<String?> ownerId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String?> passageId,
+      required String sessionType,
+      Value<int?> surahNumber,
+      Value<int?> ayahFrom,
+      Value<int?> ayahTo,
+      required DateTime startedAt,
+      Value<DateTime?> endedAt,
+      Value<int> durationSeconds,
+      Value<String> status,
+      Value<String?> outcome,
+      Value<int> mistakesCount,
+      Value<String?> difficultRange,
+      Value<String> notes,
+      Value<int> rowid,
+    });
+typedef $$QuranSessionsTableUpdateCompanionBuilder =
+    QuranSessionsCompanion Function({
+      Value<String> id,
+      Value<String?> ownerId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String?> passageId,
+      Value<String> sessionType,
+      Value<int?> surahNumber,
+      Value<int?> ayahFrom,
+      Value<int?> ayahTo,
+      Value<DateTime> startedAt,
+      Value<DateTime?> endedAt,
+      Value<int> durationSeconds,
+      Value<String> status,
+      Value<String?> outcome,
+      Value<int> mistakesCount,
+      Value<String?> difficultRange,
+      Value<String> notes,
+      Value<int> rowid,
+    });
+
+final class $$QuranSessionsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $QuranSessionsTable, QuranSessionRow> {
+  $$QuranSessionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuranProgressTable _passageIdTable(_$AppDatabase db) => db
+      .quranProgress
+      .createAlias('quran_sessions__passage_id__quran_progress__id');
+
+  $$QuranProgressTableProcessedTableManager? get passageId {
+    final $_column = $_itemColumn<String>('passage_id');
+    if ($_column == null) return null;
+    final manager = $$QuranProgressTableTableManager(
+      $_db,
+      $_db.quranProgress,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_passageIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $QuranRevisionHistoryTable,
+    List<QuranRevisionHistoryRow>
+  >
+  _quranRevisionHistoryRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.quranRevisionHistory,
+        aliasName: 'quran_sessions__id__quran_revision_history__session_id',
+      );
+
+  $$QuranRevisionHistoryTableProcessedTableManager
+  get quranRevisionHistoryRefs {
+    final manager = $$QuranRevisionHistoryTableTableManager(
+      $_db,
+      $_db.quranRevisionHistory,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _quranRevisionHistoryRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$QuranSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuranSessionsTable> {
+  $$QuranSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionType => $composableBuilder(
+    column: $table.sessionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get surahNumber => $composableBuilder(
+    column: $table.surahNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ayahFrom => $composableBuilder(
+    column: $table.ayahFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ayahTo => $composableBuilder(
+    column: $table.ayahTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuranProgressTableFilterComposer get passageId {
+    final $$QuranProgressTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableFilterComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> quranRevisionHistoryRefs(
+    Expression<bool> Function($$QuranRevisionHistoryTableFilterComposer f) f,
+  ) {
+    final $$QuranRevisionHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.quranRevisionHistory,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranRevisionHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.quranRevisionHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$QuranSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuranSessionsTable> {
+  $$QuranSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionType => $composableBuilder(
+    column: $table.sessionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get surahNumber => $composableBuilder(
+    column: $table.surahNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ayahFrom => $composableBuilder(
+    column: $table.ayahFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ayahTo => $composableBuilder(
+    column: $table.ayahTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuranProgressTableOrderingComposer get passageId {
+    final $$QuranProgressTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableOrderingComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuranSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuranSessionsTable> {
+  $$QuranSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionType => $composableBuilder(
+    column: $table.sessionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get surahNumber => $composableBuilder(
+    column: $table.surahNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ayahFrom =>
+      $composableBuilder(column: $table.ayahFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get ayahTo =>
+      $composableBuilder(column: $table.ayahTo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$QuranProgressTableAnnotationComposer get passageId {
+    final $$QuranProgressTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> quranRevisionHistoryRefs<T extends Object>(
+    Expression<T> Function($$QuranRevisionHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$QuranRevisionHistoryTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.quranRevisionHistory,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$QuranRevisionHistoryTableAnnotationComposer(
+                $db: $db,
+                $table: $db.quranRevisionHistory,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$QuranSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuranSessionsTable,
+          QuranSessionRow,
+          $$QuranSessionsTableFilterComposer,
+          $$QuranSessionsTableOrderingComposer,
+          $$QuranSessionsTableAnnotationComposer,
+          $$QuranSessionsTableCreateCompanionBuilder,
+          $$QuranSessionsTableUpdateCompanionBuilder,
+          (QuranSessionRow, $$QuranSessionsTableReferences),
+          QuranSessionRow,
+          PrefetchHooks Function({
+            bool passageId,
+            bool quranRevisionHistoryRefs,
+          })
+        > {
+  $$QuranSessionsTableTableManager(_$AppDatabase db, $QuranSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuranSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuranSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuranSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String?> passageId = const Value.absent(),
+                Value<String> sessionType = const Value.absent(),
+                Value<int?> surahNumber = const Value.absent(),
+                Value<int?> ayahFrom = const Value.absent(),
+                Value<int?> ayahTo = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> outcome = const Value.absent(),
+                Value<int> mistakesCount = const Value.absent(),
+                Value<String?> difficultRange = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranSessionsCompanion(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                passageId: passageId,
+                sessionType: sessionType,
+                surahNumber: surahNumber,
+                ayahFrom: ayahFrom,
+                ayahTo: ayahTo,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                durationSeconds: durationSeconds,
+                status: status,
+                outcome: outcome,
+                mistakesCount: mistakesCount,
+                difficultRange: difficultRange,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> ownerId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String?> passageId = const Value.absent(),
+                required String sessionType,
+                Value<int?> surahNumber = const Value.absent(),
+                Value<int?> ayahFrom = const Value.absent(),
+                Value<int?> ayahTo = const Value.absent(),
+                required DateTime startedAt,
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> outcome = const Value.absent(),
+                Value<int> mistakesCount = const Value.absent(),
+                Value<String?> difficultRange = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranSessionsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                passageId: passageId,
+                sessionType: sessionType,
+                surahNumber: surahNumber,
+                ayahFrom: ayahFrom,
+                ayahTo: ayahTo,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                durationSeconds: durationSeconds,
+                status: status,
+                outcome: outcome,
+                mistakesCount: mistakesCount,
+                difficultRange: difficultRange,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuranSessionsTable, QuranSessionRow>(table),
+                  $$QuranSessionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({passageId = false, quranRevisionHistoryRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (quranRevisionHistoryRefs) db.quranRevisionHistory,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (passageId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.passageId,
+                                    referencedTable:
+                                        $$QuranSessionsTableReferences
+                                            ._passageIdTable(db),
+                                    referencedColumn:
+                                        $$QuranSessionsTableReferences
+                                            ._passageIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (quranRevisionHistoryRefs)
+                        await $_getPrefetchedDataByColumns<
+                          QuranSessionRow,
+                          $QuranSessionsTable,
+                          QuranRevisionHistoryRow,
+                          $QuranRevisionHistoryTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuranSessionsTableReferences
+                              ._quranRevisionHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuranSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).quranRevisionHistoryRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$QuranSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuranSessionsTable,
+      QuranSessionRow,
+      $$QuranSessionsTableFilterComposer,
+      $$QuranSessionsTableOrderingComposer,
+      $$QuranSessionsTableAnnotationComposer,
+      $$QuranSessionsTableCreateCompanionBuilder,
+      $$QuranSessionsTableUpdateCompanionBuilder,
+      (QuranSessionRow, $$QuranSessionsTableReferences),
+      QuranSessionRow,
+      PrefetchHooks Function({bool passageId, bool quranRevisionHistoryRefs})
+    >;
+typedef $$QuranRevisionHistoryTableCreateCompanionBuilder =
+    QuranRevisionHistoryCompanion Function({
+      required String id,
+      Value<String?> ownerId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      required String passageId,
+      Value<String?> sessionId,
+      required DateTime reviewedAt,
+      required String outcome,
+      Value<int> mistakesCount,
+      Value<String?> difficultRange,
+      Value<int> durationSeconds,
+      Value<int> previousIntervalDays,
+      Value<int> newIntervalDays,
+      required DateTime scheduledNextAt,
+      Value<String> notes,
+      Value<int> rowid,
+    });
+typedef $$QuranRevisionHistoryTableUpdateCompanionBuilder =
+    QuranRevisionHistoryCompanion Function({
+      Value<String> id,
+      Value<String?> ownerId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String> passageId,
+      Value<String?> sessionId,
+      Value<DateTime> reviewedAt,
+      Value<String> outcome,
+      Value<int> mistakesCount,
+      Value<String?> difficultRange,
+      Value<int> durationSeconds,
+      Value<int> previousIntervalDays,
+      Value<int> newIntervalDays,
+      Value<DateTime> scheduledNextAt,
+      Value<String> notes,
+      Value<int> rowid,
+    });
+
+final class $$QuranRevisionHistoryTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $QuranRevisionHistoryTable,
+          QuranRevisionHistoryRow
+        > {
+  $$QuranRevisionHistoryTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $QuranProgressTable _passageIdTable(_$AppDatabase db) => db
+      .quranProgress
+      .createAlias('quran_revision_history__passage_id__quran_progress__id');
+
+  $$QuranProgressTableProcessedTableManager get passageId {
+    final $_column = $_itemColumn<String>('passage_id')!;
+
+    final manager = $$QuranProgressTableTableManager(
+      $_db,
+      $_db.quranProgress,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_passageIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuranSessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .quranSessions
+      .createAlias('quran_revision_history__session_id__quran_sessions__id');
+
+  $$QuranSessionsTableProcessedTableManager? get sessionId {
+    final $_column = $_itemColumn<String>('session_id');
+    if ($_column == null) return null;
+    final manager = $$QuranSessionsTableTableManager(
+      $_db,
+      $_db.quranSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuranRevisionHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $QuranRevisionHistoryTable> {
+  $$QuranRevisionHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scheduledNextAt => $composableBuilder(
+    column: $table.scheduledNextAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuranProgressTableFilterComposer get passageId {
+    final $$QuranProgressTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableFilterComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuranSessionsTableFilterComposer get sessionId {
+    final $$QuranSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.quranSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.quranSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuranRevisionHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuranRevisionHistoryTable> {
+  $$QuranRevisionHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scheduledNextAt => $composableBuilder(
+    column: $table.scheduledNextAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuranProgressTableOrderingComposer get passageId {
+    final $$QuranProgressTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableOrderingComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuranSessionsTableOrderingComposer get sessionId {
+    final $$QuranSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.quranSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.quranSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuranRevisionHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuranRevisionHistoryTable> {
+  $$QuranRevisionHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get mistakesCount => $composableBuilder(
+    column: $table.mistakesCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficultRange => $composableBuilder(
+    column: $table.difficultRange,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get scheduledNextAt => $composableBuilder(
+    column: $table.scheduledNextAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$QuranProgressTableAnnotationComposer get passageId {
+    final $$QuranProgressTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.passageId,
+      referencedTable: $db.quranProgress,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranProgressTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quranProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuranSessionsTableAnnotationComposer get sessionId {
+    final $$QuranSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.quranSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuranSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quranSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuranRevisionHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuranRevisionHistoryTable,
+          QuranRevisionHistoryRow,
+          $$QuranRevisionHistoryTableFilterComposer,
+          $$QuranRevisionHistoryTableOrderingComposer,
+          $$QuranRevisionHistoryTableAnnotationComposer,
+          $$QuranRevisionHistoryTableCreateCompanionBuilder,
+          $$QuranRevisionHistoryTableUpdateCompanionBuilder,
+          (QuranRevisionHistoryRow, $$QuranRevisionHistoryTableReferences),
+          QuranRevisionHistoryRow,
+          PrefetchHooks Function({bool passageId, bool sessionId})
+        > {
+  $$QuranRevisionHistoryTableTableManager(
+    _$AppDatabase db,
+    $QuranRevisionHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuranRevisionHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuranRevisionHistoryTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$QuranRevisionHistoryTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String> passageId = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<DateTime> reviewedAt = const Value.absent(),
+                Value<String> outcome = const Value.absent(),
+                Value<int> mistakesCount = const Value.absent(),
+                Value<String?> difficultRange = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<int> previousIntervalDays = const Value.absent(),
+                Value<int> newIntervalDays = const Value.absent(),
+                Value<DateTime> scheduledNextAt = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranRevisionHistoryCompanion(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                passageId: passageId,
+                sessionId: sessionId,
+                reviewedAt: reviewedAt,
+                outcome: outcome,
+                mistakesCount: mistakesCount,
+                difficultRange: difficultRange,
+                durationSeconds: durationSeconds,
+                previousIntervalDays: previousIntervalDays,
+                newIntervalDays: newIntervalDays,
+                scheduledNextAt: scheduledNextAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> ownerId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required String passageId,
+                Value<String?> sessionId = const Value.absent(),
+                required DateTime reviewedAt,
+                required String outcome,
+                Value<int> mistakesCount = const Value.absent(),
+                Value<String?> difficultRange = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<int> previousIntervalDays = const Value.absent(),
+                Value<int> newIntervalDays = const Value.absent(),
+                required DateTime scheduledNextAt,
+                Value<String> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranRevisionHistoryCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                passageId: passageId,
+                sessionId: sessionId,
+                reviewedAt: reviewedAt,
+                outcome: outcome,
+                mistakesCount: mistakesCount,
+                difficultRange: difficultRange,
+                durationSeconds: durationSeconds,
+                previousIntervalDays: previousIntervalDays,
+                newIntervalDays: newIntervalDays,
+                scheduledNextAt: scheduledNextAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $QuranRevisionHistoryTable,
+                    QuranRevisionHistoryRow
+                  >(table),
+                  $$QuranRevisionHistoryTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({passageId = false, sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (passageId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.passageId,
+                                referencedTable:
+                                    $$QuranRevisionHistoryTableReferences
+                                        ._passageIdTable(db),
+                                referencedColumn:
+                                    $$QuranRevisionHistoryTableReferences
+                                        ._passageIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable:
+                                    $$QuranRevisionHistoryTableReferences
+                                        ._sessionIdTable(db),
+                                referencedColumn:
+                                    $$QuranRevisionHistoryTableReferences
+                                        ._sessionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuranRevisionHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuranRevisionHistoryTable,
+      QuranRevisionHistoryRow,
+      $$QuranRevisionHistoryTableFilterComposer,
+      $$QuranRevisionHistoryTableOrderingComposer,
+      $$QuranRevisionHistoryTableAnnotationComposer,
+      $$QuranRevisionHistoryTableCreateCompanionBuilder,
+      $$QuranRevisionHistoryTableUpdateCompanionBuilder,
+      (QuranRevisionHistoryRow, $$QuranRevisionHistoryTableReferences),
+      QuranRevisionHistoryRow,
+      PrefetchHooks Function({bool passageId, bool sessionId})
+    >;
+typedef $$QuranPreferencesTableCreateCompanionBuilder =
+    QuranPreferencesCompanion Function({
+      required String id,
+      Value<String?> ownerId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String> mushafEdition,
+      Value<double> excellentFactor,
+      Value<double> goodFactor,
+      Value<double> difficultFactor,
+      Value<int> failedIntervalDays,
+      Value<int> initialIntervalDays,
+      Value<int> maxIntervalDays,
+      Value<int> rowid,
+    });
+typedef $$QuranPreferencesTableUpdateCompanionBuilder =
+    QuranPreferencesCompanion Function({
+      Value<String> id,
+      Value<String?> ownerId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> syncStatus,
+      Value<String> mushafEdition,
+      Value<double> excellentFactor,
+      Value<double> goodFactor,
+      Value<double> difficultFactor,
+      Value<int> failedIntervalDays,
+      Value<int> initialIntervalDays,
+      Value<int> maxIntervalDays,
+      Value<int> rowid,
+    });
+
+class $$QuranPreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $QuranPreferencesTable> {
+  $$QuranPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mushafEdition => $composableBuilder(
+    column: $table.mushafEdition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get excellentFactor => $composableBuilder(
+    column: $table.excellentFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get goodFactor => $composableBuilder(
+    column: $table.goodFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difficultFactor => $composableBuilder(
+    column: $table.difficultFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get failedIntervalDays => $composableBuilder(
+    column: $table.failedIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get initialIntervalDays => $composableBuilder(
+    column: $table.initialIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxIntervalDays => $composableBuilder(
+    column: $table.maxIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuranPreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuranPreferencesTable> {
+  $$QuranPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mushafEdition => $composableBuilder(
+    column: $table.mushafEdition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get excellentFactor => $composableBuilder(
+    column: $table.excellentFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get goodFactor => $composableBuilder(
+    column: $table.goodFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difficultFactor => $composableBuilder(
+    column: $table.difficultFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get failedIntervalDays => $composableBuilder(
+    column: $table.failedIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get initialIntervalDays => $composableBuilder(
+    column: $table.initialIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxIntervalDays => $composableBuilder(
+    column: $table.maxIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuranPreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuranPreferencesTable> {
+  $$QuranPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mushafEdition => $composableBuilder(
+    column: $table.mushafEdition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get excellentFactor => $composableBuilder(
+    column: $table.excellentFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get goodFactor => $composableBuilder(
+    column: $table.goodFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get difficultFactor => $composableBuilder(
+    column: $table.difficultFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get failedIntervalDays => $composableBuilder(
+    column: $table.failedIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get initialIntervalDays => $composableBuilder(
+    column: $table.initialIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxIntervalDays => $composableBuilder(
+    column: $table.maxIntervalDays,
+    builder: (column) => column,
+  );
+}
+
+class $$QuranPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuranPreferencesTable,
+          QuranPreferenceRow,
+          $$QuranPreferencesTableFilterComposer,
+          $$QuranPreferencesTableOrderingComposer,
+          $$QuranPreferencesTableAnnotationComposer,
+          $$QuranPreferencesTableCreateCompanionBuilder,
+          $$QuranPreferencesTableUpdateCompanionBuilder,
+          (
+            QuranPreferenceRow,
+            BaseReferences<
+              _$AppDatabase,
+              $QuranPreferencesTable,
+              QuranPreferenceRow
+            >,
+          ),
+          QuranPreferenceRow,
+          PrefetchHooks Function()
+        > {
+  $$QuranPreferencesTableTableManager(
+    _$AppDatabase db,
+    $QuranPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuranPreferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuranPreferencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuranPreferencesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String> mushafEdition = const Value.absent(),
+                Value<double> excellentFactor = const Value.absent(),
+                Value<double> goodFactor = const Value.absent(),
+                Value<double> difficultFactor = const Value.absent(),
+                Value<int> failedIntervalDays = const Value.absent(),
+                Value<int> initialIntervalDays = const Value.absent(),
+                Value<int> maxIntervalDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranPreferencesCompanion(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                mushafEdition: mushafEdition,
+                excellentFactor: excellentFactor,
+                goodFactor: goodFactor,
+                difficultFactor: difficultFactor,
+                failedIntervalDays: failedIntervalDays,
+                initialIntervalDays: initialIntervalDays,
+                maxIntervalDays: maxIntervalDays,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> ownerId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String> mushafEdition = const Value.absent(),
+                Value<double> excellentFactor = const Value.absent(),
+                Value<double> goodFactor = const Value.absent(),
+                Value<double> difficultFactor = const Value.absent(),
+                Value<int> failedIntervalDays = const Value.absent(),
+                Value<int> initialIntervalDays = const Value.absent(),
+                Value<int> maxIntervalDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuranPreferencesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncStatus: syncStatus,
+                mushafEdition: mushafEdition,
+                excellentFactor: excellentFactor,
+                goodFactor: goodFactor,
+                difficultFactor: difficultFactor,
+                failedIntervalDays: failedIntervalDays,
+                initialIntervalDays: initialIntervalDays,
+                maxIntervalDays: maxIntervalDays,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuranPreferencesTable, QuranPreferenceRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $QuranPreferencesTable,
+                    QuranPreferenceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuranPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuranPreferencesTable,
+      QuranPreferenceRow,
+      $$QuranPreferencesTableFilterComposer,
+      $$QuranPreferencesTableOrderingComposer,
+      $$QuranPreferencesTableAnnotationComposer,
+      $$QuranPreferencesTableCreateCompanionBuilder,
+      $$QuranPreferencesTableUpdateCompanionBuilder,
+      (
+        QuranPreferenceRow,
+        BaseReferences<
+          _$AppDatabase,
+          $QuranPreferencesTable,
+          QuranPreferenceRow
+        >,
+      ),
+      QuranPreferenceRow,
       PrefetchHooks Function()
     >;
 typedef $$HealthAppointmentsTableCreateCompanionBuilder =
@@ -45586,6 +50976,12 @@ class $AppDatabaseManager {
       $$QuranTargetsTableTableManager(_db, _db.quranTargets);
   $$QuranReadingLogsTableTableManager get quranReadingLogs =>
       $$QuranReadingLogsTableTableManager(_db, _db.quranReadingLogs);
+  $$QuranSessionsTableTableManager get quranSessions =>
+      $$QuranSessionsTableTableManager(_db, _db.quranSessions);
+  $$QuranRevisionHistoryTableTableManager get quranRevisionHistory =>
+      $$QuranRevisionHistoryTableTableManager(_db, _db.quranRevisionHistory);
+  $$QuranPreferencesTableTableManager get quranPreferences =>
+      $$QuranPreferencesTableTableManager(_db, _db.quranPreferences);
   $$HealthAppointmentsTableTableManager get healthAppointments =>
       $$HealthAppointmentsTableTableManager(_db, _db.healthAppointments);
   $$HealthMedicationsTableTableManager get healthMedications =>

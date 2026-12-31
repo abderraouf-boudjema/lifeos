@@ -36,6 +36,9 @@ class DatabaseSummary {
 ///   `audio_preferences`).
 /// - v8: Offline prayer time calculation (`prayer_preferences`, additive
 ///   `adjustment_minutes` and `is_manual_override` on `prayer_settings`).
+/// - v9: Quran Intelligence & Dynamic Memorization (`quran_sessions`,
+///   `quran_revision_history`, `quran_preferences`, plus additive mastery &
+///   adaptive scheduling columns on `quran_progress`).
 @DriftDatabase(
   tables: [
     LifeAreas,
@@ -70,6 +73,9 @@ class DatabaseSummary {
     QuranRevisionLogs,
     QuranTargets,
     QuranReadingLogs,
+    QuranSessions,
+    QuranRevisionHistory,
+    QuranPreferences,
     HealthAppointments,
     HealthMedications,
     HealthRecords,
@@ -80,7 +86,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -154,6 +160,32 @@ class AppDatabase extends _$AppDatabase {
         // Preserve every existing user-saved prayer time as a manual override.
         await customStatement(
           'UPDATE prayer_settings SET is_manual_override = 1',
+        );
+      }
+      if (from < 9) {
+        await m.addColumn(quranProgress, quranProgress.masteryLevel);
+        await m.addColumn(quranProgress, quranProgress.edition);
+        await m.addColumn(quranProgress, quranProgress.startedAt);
+        await m.addColumn(quranProgress, quranProgress.completedAt);
+        await m.addColumn(quranProgress, quranProgress.nextRevisionAt);
+        await m.addColumn(quranProgress, quranProgress.intervalDays);
+        await m.addColumn(quranProgress, quranProgress.revisionCount);
+        await m.createTable(quranSessions);
+        await m.createTable(quranRevisionHistory);
+        await m.createTable(quranPreferences);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_quran_progress_next_rev '
+          'ON quran_progress (next_revision_at)',
+        );
+        // Backfill mastery_level & timestamps cleanly from existing records.
+        await customStatement(
+          'UPDATE quran_progress SET '
+          'mastery_level = CASE status '
+          "  WHEN 'memorized' THEN 'memorized' "
+          "  WHEN 'needs_revision' THEN 'needs_reinforcement' "
+          "  ELSE 'learning' END, "
+          'started_at = created_at, '
+          "completed_at = CASE WHEN status = 'memorized' THEN updated_at ELSE NULL END",
         );
       }
     },
@@ -292,6 +324,9 @@ class AppDatabase extends _$AppDatabase {
       'quran_revision_logs': 'quran_revision_logs',
       'quran_targets': 'quran_targets',
       'quran_reading_logs': 'quran_reading_logs',
+      'quran_sessions': 'quran_sessions',
+      'quran_revision_history': 'quran_revision_history',
+      'quran_preferences': 'quran_preferences',
       'health_appointments': 'health_appointments',
       'health_medications': 'health_medications',
       'health_records': 'health_records',

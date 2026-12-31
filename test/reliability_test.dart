@@ -125,7 +125,7 @@ void main() {
       );
 
       final exported = await BackupService(sourceDb).exportBackup(nowUtc: now);
-      expect(exported.summary.schemaVersion, 8);
+      expect(exported.summary.schemaVersion, 9);
       expect(
         exported.summary.totalRows,
         5,
