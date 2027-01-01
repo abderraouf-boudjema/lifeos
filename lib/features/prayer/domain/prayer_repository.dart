@@ -9,7 +9,6 @@ abstract interface class PrayerRepository {
   });
   Stream<List<PrayerLogEntry>> watchRecentLogs({int limit = 100});
   Stream<List<PrayerTimeSetting>> watchSettings();
-  Stream<PrayerLocationPreferences> watchLocationPreferences();
 
   /// Inserts or updates (corrects) a prayer log for the given date & prayer.
   Future<void> upsertPrayerLog({
@@ -34,14 +33,6 @@ abstract interface class PrayerRepository {
     required String scheduledTime,
     required bool reminderEnabled,
     required int reminderOffsetMinutes,
-    int adjustmentMinutes = 0,
-    bool isManualOverride = false,
-    required DateTime now,
-  });
-
-  Future<void> saveLocationPreferences({
-    required String id,
-    required PrayerLocationPreferences preferences,
     required DateTime now,
   });
 }

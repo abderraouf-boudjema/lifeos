@@ -40,35 +40,14 @@ class PrayerSettings extends Table with SyncableTable {
   /// `fajr`, `dhuhr`, `asr`, `maghrib`, `isha`.
   TextColumn get prayerName => text()();
 
-  /// Local 24-hour time string in `HH:mm` format (used for manual overrides).
+  /// Local 24-hour time string in `HH:mm` format.
   TextColumn get scheduledTime => text().withLength(min: 5, max: 5)();
 
-  /// Per-prayer offset in minutes applied to calculated times (-120..+120).
-  IntColumn get adjustmentMinutes =>
-      integer().withDefault(const Constant(0))();
-
-  /// When true, [scheduledTime] overrides offline astronomical calculation.
-  BoolColumn get isManualOverride =>
-      boolean().withDefault(const Constant(false))();
-
-  /// Optional reminder preference.
+  /// Optional reminder preference (OS notification scheduling added in Phase 5).
   BoolColumn get reminderEnabled =>
       boolean().withDefault(const Constant(false))();
 
   /// Minutes before scheduled time to remind (0 = at prayer time).
   IntColumn get reminderOffsetMinutes =>
       integer().withDefault(const Constant(0))();
-}
-
-/// Single-row local location and calculation angles for offline prayer times.
-@DataClassName('PrayerPreferenceRow')
-@TableIndex(name: 'idx_prayer_preferences_deleted_at', columns: {#deletedAt})
-class PrayerPreferences extends Table with SyncableTable {
-  RealColumn get latitude => real().nullable()();
-  RealColumn get longitude => real().nullable()();
-  TextColumn get locationLabel => text().nullable()();
-
-  /// Twilight angles in degrees (defaults: Fajr 18° / Isha 17°).
-  RealColumn get fajrAngle => real().withDefault(const Constant(18.0))();
-  RealColumn get ishaAngle => real().withDefault(const Constant(17.0))();
 }

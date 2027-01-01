@@ -17,7 +17,7 @@ enum AppDestination {
     inBottomBar: true,
     phase: 1,
     summary:
-        'Overview of today\'s priorities, active strategic goals, '
+        'Calm overview of today\'s priorities, active strategic goals, '
         'upcoming events, habits, and study sessions.',
   ),
   goals(
@@ -97,6 +97,17 @@ enum AppDestination {
         'Offline Ambient Audio library with Lo-fi, Nature soundscapes, and '
         'Quran recitation support shared across LifeOS.',
   ),
+  localAssistant(
+    path: '/assistant',
+    group: NavGroup.modules,
+    icon: LifeOsIcons.assistant,
+    selectedIcon: LifeOsIcons.assistant,
+    inBottomBar: false,
+    phase: 4,
+    summary:
+        'On-device Qwen 2.5 1.5B assistant that turns natural-language '
+        'requests into reviewable edits across your local LifeOS data.',
+  ),
   academic(
     path: '/academic',
     group: NavGroup.modules,
@@ -127,7 +138,7 @@ enum AppDestination {
     inBottomBar: false,
     phase: 3,
     summary:
-        'Private tracking for the five daily Islamic prayers with '
+        'Calm, private tracking for the five daily Islamic prayers with '
         'weekly and monthly statistics and local prayer times.',
   ),
   health(
@@ -191,6 +202,7 @@ enum AppDestination {
         AppDestination.projects => l10n.navProjects,
         AppDestination.studyCenter => l10n.navStudyCenter,
         AppDestination.ambientAudio => l10n.navAmbientAudio,
+        AppDestination.localAssistant => 'Local Assistant',
         AppDestination.academic => l10n.navAcademic,
         AppDestination.quran => l10n.navQuran,
         AppDestination.prayer => l10n.navPrayer,

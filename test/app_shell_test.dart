@@ -50,11 +50,11 @@ void main() {
     expect(find.text("Today's prayers"), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.textContaining('Schema version 10'),
+      find.textContaining('Schema version 11'),
       250,
       scrollable: listScrollable,
     );
-    expect(find.textContaining('Schema version 10'), findsOneWidget);
+    expect(find.textContaining('Schema version 11'), findsOneWidget);
 
     // Navigate to Study Center (Phase 1 live module).
     await tester.tap(find.text('Study Center'));
@@ -109,16 +109,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Title'),
-      'Finish systems fundamentals',
+      'Finish cybersecurity fundamentals',
     );
     await tester.tap(find.text('Create & lock'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Finish systems fundamentals'), findsOneWidget);
+    expect(find.text('Finish cybersecurity fundamentals'), findsOneWidget);
     expect(find.text('v1'), findsOneWidget);
 
     // Open goal detail and verify no direct Edit Goal button exists.
-    await tester.tap(find.text('Finish systems fundamentals'));
+    await tester.tap(find.text('Finish cybersecurity fundamentals'));
     await tester.pumpAndSettle();
     expect(find.text('Locked · v1'), findsOneWidget);
     expect(find.text('Request change'), findsOneWidget);

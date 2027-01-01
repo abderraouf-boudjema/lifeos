@@ -123,4 +123,24 @@ class StudySessions extends Table with SyncableTable {
   DateTimeColumn get phaseStartedAt => dateTime().nullable()();
   IntColumn get plannedPhaseSeconds =>
       integer().withDefault(const Constant(0))();
+
+  // Learning Engine v10 fields (additive, preserves all legacy records).
+  TextColumn get topicId => text().nullable()();
+  TextColumn get resourceId => text().nullable()();
+  TextColumn get taskId => text().nullable()();
+
+  /// `deep_work`, `problem_solving`, `reading`, `revision`, `research`, `exam_mode`.
+  TextColumn get sessionType =>
+      text().withDefault(const Constant('deep_work'))();
+  IntColumn get targetDurationMinutes =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get exercisesSolved => integer().withDefault(const Constant(0))();
+  IntColumn get pagesRead => integer().withDefault(const Constant(0))();
+  IntColumn get concentrationRating =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get distractionCount => integer().withDefault(const Constant(0))();
+  TextColumn get focusEnvironment =>
+      text().withDefault(const Constant('midnight'))();
+  TextColumn get selectedTreeSpecies =>
+      text().withDefault(const Constant('oak'))();
 }

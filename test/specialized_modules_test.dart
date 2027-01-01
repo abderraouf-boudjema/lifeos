@@ -27,7 +27,7 @@ void main() {
     final repo = DriftProjectsRepository(db);
     final project = await repo.createProject(
       id: ids.nextId(),
-      name: 'CLI Toolkit',
+      name: 'FieldKit CLI',
       description: 'Offline toolkit',
       status: ProjectStatus.active,
       now: now,
@@ -35,11 +35,11 @@ void main() {
 
     await repo.updateProject(
       id: project.id,
-      name: 'CLI Toolkit v1',
+      name: 'FieldKit v1',
       status: ProjectStatus.completed,
       now: now,
     );
-    expect((await repo.watchProjects().first).single.name, 'CLI Toolkit v1');
+    expect((await repo.watchProjects().first).single.name, 'FieldKit v1');
 
     await repo.softDeleteProject(id: project.id, now: now);
     expect(await repo.watchProjects().first, isEmpty);
@@ -66,7 +66,7 @@ void main() {
     await repo.addPlan(
       id: ids.nextId(),
       subjectId: subjectId,
-      title: 'Summer Study Plan',
+      title: 'A-Level Summer 2027 Plan',
       startDate: '2026-12-31',
       weeklyTargetMinutes: 600,
       now: now,

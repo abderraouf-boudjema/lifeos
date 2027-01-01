@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navGroupModules => 'Modules';
 
   @override
-  String get navGroupGovernance => 'Review';
+  String get navGroupGovernance => 'Governance';
 
   @override
   String get navDashboard => 'Dashboard';
@@ -159,57 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTableCounts => 'Table row counts';
-
-  @override
-  String get settingsBackupSubtitle => 'Back up or restore all your data';
-
-  @override
-  String get settingsRestoreSubtitle =>
-      'Your backup is checked before anything is replaced.';
-
-  @override
-  String get settingsRemindersTitle => 'Opt-in reminders';
-
-  @override
-  String get goalsLedgerEmptyTitle => 'No history yet';
-
-  @override
-  String get goalsReviewDecisionSubtitle => 'Monthly review decision';
-
-  @override
-  String get habitsHeroSubtitle =>
-      'Daily routines you can adjust without changing your goals.';
-
-  @override
-  String get habitsEmptySubtitle =>
-      'Track recurring routines over time without streaks or noise.';
-
-  @override
-  String get habitsDialogSubtitle => 'Build sustainable daily routines.';
-
-  @override
-  String get prayerHeroSubtitle =>
-      'Private local tracking for the five daily prayers. No streaks or guilt.';
-
-  @override
-  String quranHeroSubtitle(int count) {
-    return 'Memorization, revision, daily targets, and reading history · $count surah records.';
-  }
-
-  @override
-  String get quranProgressEmptySubtitle =>
-      'Add a surah to track ayahs and review status.';
-
-  @override
-  String get quranRevisionEmptySubtitle =>
-      'Record your daily review sessions here.';
-
-  @override
-  String get quranTargetsEmptySubtitle => 'Set a sustainable daily Quran goal.';
-
-  @override
-  String get audioDashboardEmptySubtitle =>
-      'Play Lo-fi instrumentals or offline Nature soundscapes while you work.';
 
   @override
   String get retry => 'Retry';

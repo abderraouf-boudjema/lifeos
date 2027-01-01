@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
-import '../../../l10n/app_localizations.dart';
 import '../data/goals_providers.dart';
 import '../domain/entities/goal_enums.dart';
 import '../domain/entities/life_area.dart';
@@ -882,11 +881,10 @@ class _ReviewChangeRequestDialogState
     final request = widget.request;
     final changes = request.patch.describeChanges();
     final surfaces = LifeOsSurfaceColors.of(context);
-    final l10n = AppLocalizations.of(context);
 
     return CustomDialog(
       title: 'Review change request',
-      subtitle: l10n.goalsReviewDecisionSubtitle,
+      subtitle: 'Formal monthly governance decision',
       icon: LifeOsIcons.reviews,
       maxWidth: 480,
       actions: [

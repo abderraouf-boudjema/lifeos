@@ -10,6 +10,7 @@ import '../../goals/domain/entities/strategic_goal.dart';
 import '../../tasks/data/tasks_providers.dart';
 import '../data/projects_repository.dart';
 import '../domain/project_item.dart';
+import 'project_detail_dialog.dart';
 
 class ProjectsScreen extends ConsumerWidget {
   const ProjectsScreen({super.key});
@@ -160,6 +161,7 @@ class _ProjectCard extends StatelessWidget {
     };
 
     return ElevatedCard(
+      onTap: () => showProjectDetailDialog(context, project: project),
       padding: const EdgeInsetsDirectional.all(LifeOsTokens.cardContentPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

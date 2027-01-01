@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
-import '../../../l10n/app_localizations.dart';
 import '../data/goals_providers.dart';
 import '../domain/entities/goal_enums.dart';
 import '../domain/entities/life_area.dart';
@@ -778,15 +777,14 @@ class _AuditHistoryTab extends ConsumerWidget {
     return logsAsync.when(
       data: (logs) {
         if (logs.isEmpty) {
-          final l10n = AppLocalizations.of(context);
           return ListView(
             padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceLg),
-            children: [
+            children: const [
               ElevatedCard(
-                padding: const EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
+                padding: EdgeInsetsDirectional.all(LifeOsTokens.spaceXl),
                 child: EmptyState(
                   icon: LifeOsIcons.audit,
-                  title: l10n.goalsLedgerEmptyTitle,
+                  title: 'Immutable ledger empty',
                   subtitle:
                       'Goal creations, change requests, rejections, version '
                       'snapshots, and emergency overrides are recorded here permanently.',

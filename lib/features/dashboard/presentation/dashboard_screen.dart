@@ -21,13 +21,22 @@ import '../../prayer/domain/prayer_models.dart';
 import '../../tasks/data/tasks_providers.dart';
 import '../../tasks/domain/task_item.dart';
 import 'widgets/dashboard_agenda.dart';
+import 'widgets/dashboard_customization_bar.dart';
 import 'widgets/quick_task_dialog.dart';
 import 'widgets/weekly_activity_chart.dart';
+import '../data/dashboard_layout_provider.dart';
 
 /// Refined Linear/Raycast-caliber LifeOS Dashboard.
 /// Wired strictly to live local Drift streams (health data excluded).
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  bool _customizing = false;
 
   String _greeting(int hour) {
     if (hour < 12) return 'Good morning';
@@ -36,7 +45,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final surfaces = LifeOsSurfaceColors.of(context);
@@ -88,7 +97,6 @@ class DashboardScreen extends ConsumerWidget {
         .intersection(activeHabitIds);
 
     final todayPrayers = ref.watch(todayPrayerLogsProvider).value ?? const [];
-    final resolvedPrayerTimes = ref.watch(resolvedPrayerTimesProvider(today));
     final prayerByName = <PrayerName, PrayerLogEntry>{
       for (final log in todayPrayers) log.prayerName: log,
     };
@@ -186,6 +194,13 @@ class DashboardScreen extends ConsumerWidget {
     );
 
     final dbSummaryAsync = ref.watch(databaseSummaryProvider);
+    final layoutState = ref.watch(dashboardLayoutProvider).value;
+    final visibleIds = layoutState == null
+        ? DashboardWidgetId.values.toSet()
+        : layoutState.widgets
+            .where((w) => w.visible)
+            .map((w) => w.id)
+            .toSet();
 
     return Align(
       alignment: AlignmentDirectional.topCenter,
@@ -196,23 +211,31 @@ class DashboardScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(28, 28, 28, 36),
           children: [
-            // ── 1. Refined Welcome Header ──────────────────────────────────
-            _EntranceFade(
-              delayMs: 0,
-              child: _WelcomeHeader(
-                greeting: _greeting(nowLocal.hour),
-                dateLabel: DateFormat('EEEE, MMMM d').format(nowLocal),
-                summary:
-                    '${openDueTasks.length} open ${openDueTasks.length == 1 ? 'task' : 'tasks'} · '
-                    '${activeGoals.length} active ${activeGoals.length == 1 ? 'goal' : 'goals'} · '
-                    '$performedPrayers/5 prayers logged',
-                onAddTask: () => showQuickTaskDialog(context),
-                onStartStudy: () => context.go('/academic'),
-                onLogPrayer: () => context.go('/prayer'),
-                onRecordHabit: () => context.go('/habits'),
-                onOpenReview: () => context.go('/reviews'),
-              ),
+            DashboardCustomizationBar(
+              editing: _customizing,
+              onToggleEdit: () => setState(() => _customizing = !_customizing),
             ),
+            const SizedBox(height: 14),
+            if (visibleIds.contains(DashboardWidgetId.greetingAndStats)) ...[
+              // ── 1. Refined Welcome Header ────────────────────────────────
+              _EntranceFade(
+                delayMs: 0,
+                child: _WelcomeHeader(
+                  greeting: _greeting(nowLocal.hour),
+                  dateLabel: DateFormat('EEEE, MMMM d').format(nowLocal),
+                  summary:
+                      '${openDueTasks.length} open ${openDueTasks.length == 1 ? 'task' : 'tasks'} · '
+                      '${activeGoals.length} active ${activeGoals.length == 1 ? 'goal' : 'goals'} · '
+                      '$performedPrayers/5 prayers logged',
+                  onAddTask: () => showQuickTaskDialog(context),
+                  onStartStudy: () => context.go('/study-center'),
+                  onLogPrayer: () => context.go('/prayer'),
+                  onRecordHabit: () => context.go('/habits'),
+                  onOpenReview: () => context.go('/reviews'),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
 
             // ── Pending Change Request Banner ──────────────────────────────
             if (pendingRequests > 0) ...[
@@ -272,6 +295,8 @@ class DashboardScreen extends ConsumerWidget {
               ),
             ),
 
+            const SizedBox(height: 20),
+            DashboardEcosystemStrip(visibleIds: visibleIds),
             const SizedBox(height: 20),
 
             // ── 3. Asymmetric Main Layout (62% / 38%) ──────────────────────
@@ -390,9 +415,6 @@ class DashboardScreen extends ConsumerWidget {
                               _buildPrayerRow(
                                 prayer: PrayerName.values[i],
                                 entry: prayerByName[PrayerName.values[i]],
-                                timeLabel: resolvedPrayerTimes[PrayerName.values[i]]
-                                        ?.formattedTime ??
-                                    '--:--',
                                 onTap: () => context.go('/prayer'),
                               ),
                             ],
@@ -536,7 +558,6 @@ class DashboardScreen extends ConsumerWidget {
   Widget _buildPrayerRow({
     required PrayerName prayer,
     required PrayerLogEntry? entry,
-    required String timeLabel,
     required VoidCallback onTap,
   }) {
     final status = entry?.status;
@@ -551,7 +572,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return PrayerStatusCard(
       name: prayer.label,
-      timeLabel: timeLabel,
+      timeLabel: prayer.defaultLocalTime,
       statusLabel: label,
       isCompleted: status == PrayerStatus.mosqueOnTime ||
           status == PrayerStatus.homeOnTime ||

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/lifeos_widgets.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../data/ambient_audio_controller.dart';
 import '../../domain/audio_models.dart';
 import '../ambient_full_player_screen.dart';
@@ -41,7 +40,7 @@ class DashboardAmbientAudioCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  AppLocalizations.of(context).audioDashboardEmptySubtitle,
+                  'Play calm Lo-fi instrumentals or offline Nature soundscapes while you work.',
                   style: LifeOsTokens.caption(
                     color: surfaces.textMuted,
                     size: 12,

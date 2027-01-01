@@ -8,10 +8,13 @@ import '../../../core/widgets/lifeos_widgets.dart';
 import '../data/study_center_providers.dart';
 import '../domain/study_models.dart';
 import '../domain/study_timer_math.dart';
+import '../../learning_engine/presentation/achievements_view.dart';
+import '../../learning_engine/presentation/knowledge_world_view.dart';
+import '../../learning_engine/presentation/study_analytics_view.dart';
+import '../../learning_engine/presentation/study_space_view.dart';
 import 'widgets/focus_forest_prep_view.dart';
 import 'widgets/study_dashboard_view.dart';
 import 'widgets/study_journal_view.dart';
-import 'widgets/study_stats_view.dart';
 import 'widgets/study_subjects_view.dart';
 import 'widgets/study_timer_view.dart';
 
@@ -32,7 +35,7 @@ class _StudyCenterScreenState extends ConsumerState<StudyCenterScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 9, vsync: this);
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
         if (mounted) {
@@ -177,11 +180,14 @@ class _StudyCenterScreenState extends ConsumerState<StudyCenterScreen>
                 dividerColor: Colors.transparent,
                 tabs: const [
                   Tab(text: 'Overview'),
-                  Tab(text: 'Timer'),
+                  Tab(text: 'Focus Room'),
+                  Tab(text: 'Study Garden'),
+                  Tab(text: 'Knowledge World'),
+                  Tab(text: 'Analytics'),
+                  Tab(text: 'Achievements'),
+                  Tab(text: 'Study Space'),
                   Tab(text: 'Journal'),
                   Tab(text: 'Subjects'),
-                  Tab(text: 'Statistics'),
-                  Tab(text: 'Focus Forest'),
                 ],
               ),
             ),
@@ -193,22 +199,25 @@ class _StudyCenterScreenState extends ConsumerState<StudyCenterScreen>
                 children: [
                   StudyDashboardView(
                     onOpenTimer: () => _goToTab(1),
-                    onOpenJournal: () => _goToTab(2),
-                    onOpenSubjects: () => _goToTab(3),
+                    onOpenJournal: () => _goToTab(7),
+                    onOpenSubjects: () => _goToTab(8),
                     onOpenStats: () => _goToTab(4),
-                    onOpenForest: () => _goToTab(5),
+                    onOpenForest: () => _goToTab(2),
                     onInspectSession: (session) =>
                         showStudySessionDetailDialog(context, ref, session),
                   ),
                   StudyTimerView(
-                    onOpenSubjects: () => _goToTab(3),
+                    onOpenSubjects: () => _goToTab(8),
                   ),
-                  const StudyJournalView(),
-                  const StudySubjectsView(),
-                  const StudyStatsView(),
                   FocusForestPrepView(
                     onStartStudy: () => _goToTab(1),
                   ),
+                  const KnowledgeWorldView(),
+                  const StudyAnalyticsView(),
+                  const AchievementsView(),
+                  const StudySpaceView(),
+                  const StudyJournalView(),
+                  const StudySubjectsView(),
                 ],
               ),
             ),

@@ -43,17 +43,3 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-/android/local.properties
-/android/.gradle/
-
-# Generated Linux ephemeral config
-/linux/flutter/ephemeral/
-
-# Local databases, secrets, and user-supplied non-CC0 audio
-*.db
-*.sqlite*
-.env*
-/assets/audio/quran/*/*.mp3
-/assets/audio/quran/*/*.ogg
-/assets/audio/quran/*/*.m4a
-/assets/audio/quran/*/*.wav

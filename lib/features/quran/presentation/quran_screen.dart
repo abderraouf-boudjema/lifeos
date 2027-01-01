@@ -13,6 +13,7 @@ import '../domain/quran_intelligence.dart';
 import '../domain/quran_models.dart';
 import 'widgets/quran_map_view.dart';
 import 'widgets/quran_memorization_view.dart';
+import 'widgets/quran_radio_view.dart';
 import 'widgets/quran_sessions_analytics_view.dart';
 import 'widgets/quran_visual_tokens.dart';
 
@@ -35,7 +36,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
   }
 
   void _openMapTarget(QuranMapTarget target) {
@@ -137,6 +138,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen>
                   Tab(text: 'Memorization'),
                   Tab(text: 'Sessions'),
                   Tab(text: 'Analytics'),
+                  Tab(text: 'Quran Radio'),
                 ],
               ),
             ),
@@ -203,6 +205,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen>
                         sessions: sessions,
                         revisionHistory: revHistory,
                       ),
+                      const QuranRadioView(),
                     ],
                   );
                 },

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/services/core_providers.dart';
+import '../../quran/data/quran_radio_service.dart';
 import '../domain/audio_catalog.dart';
 import '../domain/audio_models.dart';
 import '../domain/audio_playback_backend.dart';
@@ -26,9 +27,15 @@ final audioPlaybackBackendProvider = Provider<AudioPlaybackBackend>((ref) {
   return backend;
 });
 
-/// Complete library catalog (ready to append user-imported Quran or custom packs).
+/// Complete library catalog (bundled CC0 tracks + downloaded Quran Radio files).
 final audioCatalogProvider = Provider<List<AudioTrack>>((ref) {
-  return BundledAudioCatalog.tracks;
+  final downloaded =
+      ref.watch(quranRadioDownloadedProvider).value ?? const [];
+  if (downloaded.isEmpty) return BundledAudioCatalog.tracks;
+  return <AudioTrack>[
+    ...downloaded.map((e) => e.track),
+    ...BundledAudioCatalog.tracks,
+  ];
 });
 
 final audioFavoritesProvider = StreamProvider<Set<String>>((ref) {

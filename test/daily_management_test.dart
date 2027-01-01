@@ -27,7 +27,7 @@ void main() {
     final repo = DriftTasksRepository(db);
     final task = await repo.createTask(
       id: ids.nextId(),
-      title: 'Review vocabulary flashcards',
+      title: 'Review German flashcards',
       priority: TaskPriority.high,
       dueAt: DateTime(2026, 12, 31),
       recurrence: RecurrenceRule.daily,
@@ -93,7 +93,7 @@ void main() {
     final repo = DriftCalendarRepository(db);
     final event = await repo.createEvent(
       id: ids.nextId(),
-      title: 'Weekly research sync',
+      title: 'ISERG research sync',
       startAt: DateTime(2026, 12, 31, 14, 0),
       endAt: DateTime(2026, 12, 31, 15, 0),
       now: now,
@@ -101,7 +101,7 @@ void main() {
 
     await repo.updateEvent(
       id: event.id,
-      title: 'Modelling review',
+      title: 'ISERG modelling review',
       startAt: DateTime(2026, 12, 31, 15, 0),
       endAt: DateTime(2026, 12, 31, 16, 0),
       isAllDay: false,
@@ -110,7 +110,7 @@ void main() {
     );
 
     var events = await repo.watchEvents().first;
-    expect(events.single.title, 'Modelling review');
+    expect(events.single.title, 'ISERG modelling review');
 
     await repo.softDeleteEvent(id: event.id, now: now);
     events = await repo.watchEvents().first;

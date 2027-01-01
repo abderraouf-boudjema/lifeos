@@ -19,3 +19,10 @@ final recentHabitLogsProvider = StreamProvider<List<HabitLogEntry>>((ref) {
   final since = today.subtract(const Duration(days: 35));
   return ref.watch(habitsRepositoryProvider).watchHabitLogsSince(since);
 });
+
+/// 53-week (371-day) habit log stream for GitHub-style contribution grids.
+final yearlyHabitLogsProvider = StreamProvider<List<HabitLogEntry>>((ref) {
+  final today = ref.watch(clockProvider).nowUtc().toLocal();
+  final since = today.subtract(const Duration(days: 371));
+  return ref.watch(habitsRepositoryProvider).watchHabitLogsSince(since);
+});

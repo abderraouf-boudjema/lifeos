@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/services/core_providers.dart';
+import '../../learning_engine/data/learning_engine.dart';
 import '../../projects/data/projects_repository.dart';
 import '../domain/audio_controller_port.dart';
 import '../domain/focus_forest_port.dart';
@@ -402,7 +403,16 @@ class StudyTimerController extends Notifier<StudyTimerState> {
     }
   }
 
-  Future<StudyCenterSession?> finish({String? notes}) async {
+  Future<StudyCenterSession?> finish({
+    String? notes,
+    int exercisesSolved = 0,
+    int pagesRead = 0,
+    int concentrationRating = 0,
+    int distractionCount = 0,
+    String? topicId,
+    String sessionType = 'deep_work',
+    String selectedTreeSpecies = 'oak',
+  }) async {
     final s = state.session;
     if (s == null || state.isBusy) return null;
     state = state.copyWith(isBusy: true, clearError: true, clearNotice: true);
@@ -419,6 +429,31 @@ class StudyTimerController extends Notifier<StudyTimerState> {
           nowUtc: now,
           overrideStatus: TreeCompletionStatus.completed,
         );
+        final res = await ref
+            .read(learningEngineProvider)
+            .processStudySessionCompleted(
+              sessionId: completed.id,
+              actualStudySeconds: completed.actualStudySeconds,
+              subjectId: completed.subjectId,
+              topicId: topicId,
+              sessionType: sessionType,
+              exercisesSolved: exercisesSolved,
+              pagesRead: pagesRead,
+              selectedTreeSpecies: selectedTreeSpecies,
+              nowUtc: now,
+            );
+        final msg = res.xpAwarded > 0
+            ? 'Session completed! +${res.xpAwarded} XP'
+                '${res.unlockedAchievements.isNotEmpty ? ' · Unlocked: ${res.unlockedAchievements.join(', ')}' : ''}'
+            : 'Session saved.';
+        _stopTicker();
+        state = state.copyWith(
+          clearSession: true,
+          nowUtc: now,
+          isBusy: false,
+          recoveredNotice: msg,
+        );
+        return completed;
       }
       _stopTicker();
       state = state.copyWith(clearSession: true, nowUtc: now, isBusy: false);

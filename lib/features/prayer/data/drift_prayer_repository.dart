@@ -60,32 +60,12 @@ class DriftPrayerRepository implements PrayerRepository {
                 PrayerTimeSetting(
                   id: 'default-${name.dbValue}',
                   prayerName: name,
-                  scheduledTime: '--:--',
+                  scheduledTime: name.defaultLocalTime,
                   reminderEnabled: false,
                   reminderOffsetMinutes: 0,
-                  adjustmentMinutes: 0,
-                  isManualOverride: false,
                 ),
           )
           .toList(growable: false);
-    });
-  }
-
-  @override
-  Stream<PrayerLocationPreferences> watchLocationPreferences() {
-    final query = _db.select(_db.prayerPreferences)
-      ..where((t) => t.deletedAt.isNull())
-      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-      ..limit(1);
-    return query.watchSingleOrNull().map((row) {
-      if (row == null) return const PrayerLocationPreferences();
-      return PrayerLocationPreferences(
-        latitude: row.latitude,
-        longitude: row.longitude,
-        locationLabel: row.locationLabel,
-        fajrAngle: row.fajrAngle,
-        ishaAngle: row.ishaAngle,
-      );
     });
   }
 
@@ -169,8 +149,6 @@ class DriftPrayerRepository implements PrayerRepository {
     required String scheduledTime,
     required bool reminderEnabled,
     required int reminderOffsetMinutes,
-    int adjustmentMinutes = 0,
-    bool isManualOverride = false,
     required DateTime now,
   }) async {
     final utcNow = now.toUtc();
@@ -186,8 +164,6 @@ class DriftPrayerRepository implements PrayerRepository {
               id: id,
               prayerName: prayerName.dbValue,
               scheduledTime: scheduledTime,
-              adjustmentMinutes: Value(adjustmentMinutes),
-              isManualOverride: Value(isManualOverride),
               reminderEnabled: Value(reminderEnabled),
               reminderOffsetMinutes: Value(reminderOffsetMinutes),
               createdAt: utcNow,
@@ -200,57 +176,9 @@ class DriftPrayerRepository implements PrayerRepository {
       )..where((t) => t.id.equals(existing.id))).write(
         PrayerSettingsCompanion(
           scheduledTime: Value(scheduledTime),
-          adjustmentMinutes: Value(adjustmentMinutes),
-          isManualOverride: Value(isManualOverride),
           reminderEnabled: Value(reminderEnabled),
           reminderOffsetMinutes: Value(reminderOffsetMinutes),
           deletedAt: const Value(null),
-          updatedAt: Value(utcNow),
-        ),
-      );
-    }
-  }
-
-  @override
-  Future<void> saveLocationPreferences({
-    required String id,
-    required PrayerLocationPreferences preferences,
-    required DateTime now,
-  }) async {
-    final utcNow = now.toUtc();
-    final existing = await (_db.select(_db.prayerPreferences)
-          ..where((t) => t.deletedAt.isNull())
-          ..limit(1))
-        .getSingleOrNull();
-
-    final cleanLabel = preferences.locationLabel?.trim();
-    if (existing == null) {
-      await _db.into(_db.prayerPreferences).insert(
-            PrayerPreferencesCompanion.insert(
-              id: id,
-              latitude: Value(preferences.latitude),
-              longitude: Value(preferences.longitude),
-              locationLabel: Value(
-                cleanLabel == null || cleanLabel.isEmpty ? null : cleanLabel,
-              ),
-              fajrAngle: Value(preferences.fajrAngle),
-              ishaAngle: Value(preferences.ishaAngle),
-              createdAt: utcNow,
-              updatedAt: utcNow,
-            ),
-          );
-    } else {
-      await (_db.update(_db.prayerPreferences)
-            ..where((t) => t.id.equals(existing.id)))
-          .write(
-        PrayerPreferencesCompanion(
-          latitude: Value(preferences.latitude),
-          longitude: Value(preferences.longitude),
-          locationLabel: Value(
-            cleanLabel == null || cleanLabel.isEmpty ? null : cleanLabel,
-          ),
-          fajrAngle: Value(preferences.fajrAngle),
-          ishaAngle: Value(preferences.ishaAngle),
           updatedAt: Value(utcNow),
         ),
       );
@@ -272,7 +200,5 @@ class DriftPrayerRepository implements PrayerRepository {
     scheduledTime: row.scheduledTime,
     reminderEnabled: row.reminderEnabled,
     reminderOffsetMinutes: row.reminderOffsetMinutes,
-    adjustmentMinutes: row.adjustmentMinutes,
-    isManualOverride: row.isManualOverride,
   );
 }

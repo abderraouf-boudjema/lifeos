@@ -232,3 +232,35 @@ class _ElevatedCardState extends State<ElevatedCard> {
     return interactive;
   }
 }
+
+/// Compact pill badge for status labels, XP deltas, and categories.
+class StatusBadge extends StatelessWidget {
+  const StatusBadge({
+    super.key,
+    required this.label,
+    required this.color,
+  });
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: LifeOsTokens.borderRadius(LifeOsTokens.radiusFull),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+      ),
+      child: Text(
+        label,
+        style: LifeOsTokens.caption(
+          color: color,
+          size: 10.5,
+          weight: LifeOsTokens.weightSemibold,
+        ),
+      ),
+    );
+  }
+}

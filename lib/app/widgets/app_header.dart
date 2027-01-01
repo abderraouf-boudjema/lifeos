@@ -15,9 +15,12 @@ import '../../features/calendar/data/calendar_providers.dart';
 import '../../features/goals/data/goals_providers.dart';
 import '../../features/habits/data/habits_providers.dart';
 import '../../features/projects/data/projects_repository.dart';
+import '../../features/quick_capture/data/quick_capture_repository.dart';
+import '../../features/quick_capture/presentation/quick_capture_dialog.dart';
 import '../../features/study_center/data/study_center_providers.dart';
 import '../../features/tasks/data/tasks_providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'command_palette_dialog.dart';
 
 /// Compact Linear/Raycast-style desktop top command bar (54px).
 class AppHeader extends ConsumerWidget {
@@ -49,6 +52,8 @@ class AppHeader extends ConsumerWidget {
               !dateOnly(t.dueAt!.toLocal()).isAfter(today),
         )
         .length;
+    final inboxCount =
+        (ref.watch(inboxItemsStreamProvider).value ?? const []).length;
     final notificationCount = pendingRequests + dueTodayTasks;
 
     return Container(
@@ -103,11 +108,24 @@ class AppHeader extends ConsumerWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 250),
             child: _SearchTrigger(
-              onTap: () => showLifeOsSearchDialog(
+              onTap: () => showLifeOsCommandPalette(
                 context,
                 onSelectDestination: onSelectDestination,
               ),
             ),
+          ),
+          const SizedBox(width: 8),
+          LifeOsIconButton(
+            icon: LifeOsIcons.add,
+            tooltip: 'Quick Capture (Ctrl+Shift+N)',
+            onPressed: () => showQuickCaptureDialog(context),
+          ),
+          const SizedBox(width: 2),
+          LifeOsIconButton(
+            icon: LifeOsIcons.inbox,
+            tooltip: 'Capture Inbox',
+            badgeCount: inboxCount,
+            onPressed: () => showQuickCaptureInboxDialog(context),
           ),
           const SizedBox(width: 14),
           // Quiet inline date

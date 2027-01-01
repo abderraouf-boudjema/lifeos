@@ -46,7 +46,7 @@ void main() {
 
   test('creating a goal records v1 snapshot and audit log', () async {
     final goal = await engine.createGoal(
-      title: 'Complete annual learning curriculum',
+      title: 'Prepare for physics degree in Germany or Austria',
       rationale: 'Long-term academic direction',
     );
 

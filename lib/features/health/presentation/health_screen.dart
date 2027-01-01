@@ -6,6 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
 import '../data/health_repository.dart';
+import 'widgets/body_recovery_view.dart';
+import 'widgets/fitness_workspace_view.dart';
+import 'widgets/running_workspace_view.dart';
 
 /// Private, strictly local-only Health vault.
 /// Health records never appear on public dashboards or external analytics.
@@ -15,7 +18,7 @@ class HealthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
-      length: 4,
+      length: 8,
       child: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(
@@ -80,6 +83,10 @@ class HealthScreen extends ConsumerWidget {
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   tabs: [
+                    Tab(text: 'Running'),
+                    Tab(text: 'Fitness'),
+                    Tab(text: 'Body Metrics'),
+                    Tab(text: 'Recovery'),
                     Tab(text: 'Appointments'),
                     Tab(text: 'Medications'),
                     Tab(text: 'Health tasks'),
@@ -90,6 +97,10 @@ class HealthScreen extends ConsumerWidget {
               const Expanded(
                 child: TabBarView(
                   children: [
+                    RunningWorkspaceView(),
+                    FitnessWorkspaceView(),
+                    BodyMetricsView(),
+                    RecoveryLoadView(),
                     _AppointmentsTab(),
                     _MedicationsTab(),
                     _HealthTasksTab(),

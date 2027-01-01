@@ -102,7 +102,7 @@ void main() {
       final start = DateTime.utc(2026, 12, 31, 9, 0);
       final round3 = StudyCenterSession(
         id: 's3',
-        subject: 'History',
+        subject: 'German',
         topic: '',
         startedAt: start,
         durationMinutes: 75,
@@ -129,7 +129,7 @@ void main() {
 
       final shortRound = StudyCenterSession(
         id: 's4',
-        subject: 'History',
+        subject: 'German',
         topic: '',
         startedAt: start,
         durationMinutes: 25,
@@ -245,7 +245,7 @@ void main() {
 
       final s = await repo.startSession(
         mode: StudyTimerMode.pomodoro,
-        subjectName: 'Computer Science',
+        subjectName: 'Cybersecurity',
         preferences: prefs,
         nowUtc: clock.nowUtc(),
       );
@@ -354,8 +354,8 @@ void main() {
         colorHex: '#6E72EE',
         nowUtc: clock.nowUtc(),
       );
-      final history = await repo.createSubject(
-        name: 'History',
+      final german = await repo.createSubject(
+        name: 'German',
         colorHex: '#34C78D',
         nowUtc: clock.nowUtc(),
       );
@@ -372,26 +372,26 @@ void main() {
       clock.advance(const Duration(minutes: 40));
       await repo.finishSession(sessionId: s1.id, nowUtc: clock.nowUtc());
 
-      // History 20 min today
+      // German 20 min today
       clock.advance(const Duration(minutes: 5));
       final s2 = await repo.startSession(
         mode: StudyTimerMode.free,
-        subjectId: history.id,
-        subjectName: history.name,
+        subjectId: german.id,
+        subjectName: german.name,
         preferences: prefs,
         nowUtc: clock.nowUtc(),
       );
       clock.advance(const Duration(minutes: 20));
       await repo.finishSession(sessionId: s2.id, nowUtc: clock.nowUtc());
 
-      // Rename Physics and archive History
+      // Rename Physics and archive German
       await repo.updateSubject(
         id: physics.id,
         name: 'Theoretical Physics',
         nowUtc: clock.nowUtc(),
       );
       await repo.setSubjectArchived(
-        id: history.id,
+        id: german.id,
         archived: true,
         nowUtc: clock.nowUtc(),
       );
@@ -409,7 +409,7 @@ void main() {
       );
       expect(
         sessions.firstWhere((s) => s.id == s2.id).subjectId,
-        history.id,
+        german.id,
       );
 
       final stats = StudyTimerMath.computeStats(
@@ -438,7 +438,7 @@ void main() {
       // Export CSV & JSON accurately
       final csv = StudyExporter.toCsv(sessions: sessions);
       expect(csv, contains('Theoretical Physics'));
-      expect(csv, contains('History'));
+      expect(csv, contains('German'));
       expect(csv, contains('2400'));
       expect(csv, contains('1200'));
 

@@ -1,38 +1,62 @@
-<p align="center">
-  <img src="assets/images/lifeos_logo.png" width="84" alt="LifeOS logo" />
-</p>
+# LifeOS
 
-<h1 align="center">LifeOS</h1>
+Personal life-management application built with Flutter and Dart, focused on **stability over constant reinvention**.
 
-Most productivity apps scatter your goals, study notes, and habits across cloud subscriptions that lock you in and distract you.
-LifeOS keeps everything local in one offline SQLite database — no account, no telemetry, no cloud dependency.
+## Philosophy
 
-![LifeOS Dashboard](docs/screenshots/LifeOS.png)
+- **Strategic Goals:** Long-term commitments that stay locked until reviewed monthly. Changes require formal change requests and are recorded in version history.
+- **Operational Activities:** Tasks, schedules, and habits remain flexible and editable at any time.
+- **Emergency Exceptions:** Health, safety, and serious unexpected life circumstances always have a documented immediate path.
 
-## Features
+## Architecture
 
-- **Study Center** — Free & Pomodoro timer, journal with CSV/JSON export, subjects, stats, and Focus Forest.
-- **Knowledge Vault** — Obsidian-style Read-identical Live Preview editor, LaTeX math, wikilinks, backlinks, templates, Trash, and Knowledge Graph.
-- **Prayer** — Offline astronomical calculation (Fajr 18° / Isha 17°), minute adjustments, manual overrides, and Android scheduled reminders.
-- **Goals & Monthly Review** — SQLite-locked goals with version history, change requests, and review logs.
-- **Quran Intelligence** — Dynamic Madinah Mushaf Map (114 Surahs, 30 Juz, 60 Hizb, 604 pages), five-activity tracking, adaptive revision scheduling, and real-data analytics.
-- **Daily Modules** — Tasks, habits, hourly time-block calendar, projects, and local health records.
-- **Ambient Audio** — Offline shared player with 26 bundled CC0 Lo-fi & Nature tracks.
-- **Backup & Offline Fonts** — JSON export/restore across all 39 SQLite tables (Schema v9) and bundled Inter fonts.
+Offline-first, local SQLite (Drift), Riverpod, GoRouter, Clean Architecture with a feature-first layout:
 
-## Quick Start
-
-```bash
-git clone https://github.com/abderraouf-boudjema/lifeos.git
-cd lifeos
-flutter pub get
-flutter analyze
-flutter test --concurrency=1
+```text
+lib/
+  app/
+  core/
+    database/
+    localization/
+    routing/
+    services/
+    theme/
+    utils/
+  features/
+    dashboard/
+    goals/
+    tasks/
+    calendar/
+    habits/
+    projects/
+    academic/
+    quran/
+    health/
+    reviews/
+    settings/
 ```
 
-## Documentation
+## Development Roadmap
 
-- [Features, Tech Stack & Build Guide](docs/FEATURES.md)
-- [Audio Licensing & Attribution](docs/AUDIO_LICENSES.md)
-- [Contributing](CONTRIBUTING.md)
-- [MIT License](LICENSE)
+- [x] **Phase 1 — Foundation:** Flutter project (Android, Linux, Web), Git, Riverpod, GoRouter, Drift schema v1 (14 normalized tables with UUID PKs, soft delete, sync metadata), responsive sidebar/bottom-nav shell, light/dark themes, English localization ready for future Arabic RTL.
+- [x] **Phase 2 — Goals Engine:** Life areas, strategic goals, Goal Locking Engine domain service, SQLite v2 locking & append-only triggers, formal change requests, emergency exception path, version history, and audit logs.
+- [x] **Phase 3 — Daily Management (+ Prayer):** Tasks (priorities, deadlines, goal links, postponement, recurrence), Calendar (day/week/month with task integration), Habits (daily check-ins & 30-day consistency), respectful offline-first Prayer module (5 daily prayers, 4 statuses, history, weekly/monthly stats, local prayer times & reminder preferences), and live Dashboard.
+- [x] **Phase 4 — Specialized Modules:** Projects (goal-linked), Academic (subjects, sessions, plans, resources), Quran (memorization, revisions, daily targets, reading history), and strictly private local-only Health (appointments, medications, health tasks, records). Drift schema v4 (27 tables).
+- [x] **Phase 5 — Reliability:** Monthly reviews (evaluating goals, deciding pending change requests inside a session with `monthlyReviewId`, archiving completed goals via the locking engine, next-month priorities), versioned 27-table JSON backup & restore (`share_plus` export, schema validation, atomic trigger-safe restore), opt-in gentle notification service (`flutter_local_notifications`), and reliability tests.
+- [ ] **Phase 6 — Future Expansion:** Optional accounts, cloud sync (consuming `sync_outbox`), multi-user (`owner_id`), Arabic localization & RTL.
+
+## Platform Notes
+
+- **Linux desktop build dependencies:** `clang`, `cmake`, `ninja-build`, `libgtk-3-dev`.
+- **Web SQLite:** `DriftWebOptions` expects `sqlite3.wasm` and `drift_worker.js` in `web/` for browser runtime execution.
+- **Android / Notifications & Backup:** `flutter_local_notifications` and `share_plus` are configured in Phase 5 for opt-in gentle reminders and JSON backup export.
+
+## Verification
+
+```bash
+flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```

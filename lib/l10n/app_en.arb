@@ -4,7 +4,7 @@
   "appTagline": "Stability over constant reinvention",
   "navGroupCore": "Core",
   "navGroupModules": "Modules",
-  "navGroupGovernance": "Review",
+  "navGroupGovernance": "Governance",
   "navDashboard": "Dashboard",
   "navGoals": "Goals",
   "navTasks": "Tasks",
@@ -68,26 +68,5 @@
   "settingsLanguageValue": "English (LTR) — RTL architecture ready for future Arabic support",
   "settingsDatabaseSection": "Database Diagnostics",
   "settingsTableCounts": "Table row counts",
-  "settingsBackupSubtitle": "Back up or restore all your data",
-  "settingsRestoreSubtitle": "Your backup is checked before anything is replaced.",
-  "settingsRemindersTitle": "Opt-in reminders",
-  "goalsLedgerEmptyTitle": "No history yet",
-  "goalsReviewDecisionSubtitle": "Monthly review decision",
-  "habitsHeroSubtitle": "Daily routines you can adjust without changing your goals.",
-  "habitsEmptySubtitle": "Track recurring routines over time without streaks or noise.",
-  "habitsDialogSubtitle": "Build sustainable daily routines.",
-  "prayerHeroSubtitle": "Private local tracking for the five daily prayers. No streaks or guilt.",
-  "quranHeroSubtitle": "Memorization, revision, daily targets, and reading history · {count} surah records.",
-  "@quranHeroSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "quranProgressEmptySubtitle": "Add a surah to track ayahs and review status.",
-  "quranRevisionEmptySubtitle": "Record your daily review sessions here.",
-  "quranTargetsEmptySubtitle": "Set a sustainable daily Quran goal.",
-  "audioDashboardEmptySubtitle": "Play Lo-fi instrumentals or offline Nature soundscapes while you work.",
   "retry": "Retry"
 }

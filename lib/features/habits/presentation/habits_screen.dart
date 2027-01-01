@@ -6,11 +6,11 @@ import '../../../core/services/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_key.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../goals/data/goals_providers.dart';
 import '../../goals/domain/entities/strategic_goal.dart';
 import '../data/habits_providers.dart';
 import '../domain/habit_item.dart';
+import 'widgets/habit_contribution_grid.dart';
 
 class HabitsScreen extends ConsumerWidget {
   const HabitsScreen({super.key});
@@ -19,7 +19,7 @@ class HabitsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final surfaces = LifeOsSurfaceColors.of(context);
     final habitsAsync = ref.watch(habitsStreamProvider);
-    final logs = ref.watch(recentHabitLogsProvider).value ?? const [];
+    final logs = ref.watch(yearlyHabitLogsProvider).value ?? const [];
     final goals = ref.watch(goalsStreamProvider).value ?? const [];
     final today = dateOnly(ref.watch(clockProvider).nowUtc().toLocal());
 
@@ -41,7 +41,8 @@ class HabitsScreen extends ConsumerWidget {
               assetPath: 'assets/images/habits_banner.jpg',
               overline: 'Consistency · Routines',
               title: 'Habits',
-              subtitle: AppLocalizations.of(context).habitsHeroSubtitle,
+              subtitle:
+                  'Calm daily consistency — adjustable without altering strategic goals.',
               accentColor: surfaces.success,
               actions: PrimaryButton(
                 onPressed: () =>
@@ -61,7 +62,8 @@ class HabitsScreen extends ConsumerWidget {
                       icon: LifeOsIcons.habits,
                       iconColor: surfaces.success,
                       title: 'Steady daily rhythms',
-                      subtitle: AppLocalizations.of(context).habitsEmptySubtitle,
+                      subtitle:
+                          'Track recurring routines calmly over time without punitive streaks or loud gamification.',
                       actionLabel: 'Create first habit',
                       onAction: () =>
                           showCreateOrEditHabitDialog(context, goals: goals),
@@ -253,6 +255,21 @@ class _HabitConsistencyCard extends ConsumerWidget {
                 ),
             ],
           ),
+          const SizedBox(height: LifeOsTokens.spaceMd),
+          HabitContributionGrid(
+            today: today,
+            completedDateKeys: completedDateKeys,
+            onToggleDay: (day) async {
+              final key = formatDateKey(day);
+              await ref.read(habitsRepositoryProvider).setHabitCompletion(
+                    logId: ref.read(idGeneratorProvider).nextId(),
+                    habitId: habit.id,
+                    dateLocal: day,
+                    completed: !completedDateKeys.contains(key),
+                    now: ref.read(clockProvider).nowUtc(),
+                  );
+            },
+          ),
         ],
       ),
     );
@@ -375,7 +392,7 @@ class _HabitDialogState extends ConsumerState<_HabitDialog> {
 
     return CustomDialog(
       title: existing == null ? 'New habit' : 'Edit habit',
-      subtitle: AppLocalizations.of(context).habitsDialogSubtitle,
+      subtitle: 'Build calm, sustainable daily routines.',
       icon: LifeOsIcons.habits,
       maxWidth: 460,
       actions: [
@@ -429,7 +446,7 @@ class _HabitDialogState extends ConsumerState<_HabitDialog> {
             autofocus: true,
             decoration: const InputDecoration(
               labelText: 'Habit name',
-              hintText: 'e.g. Daily reading (20 min)',
+              hintText: 'e.g. German reading (20 min)',
             ),
           ),
           const SizedBox(height: LifeOsTokens.spaceMd),

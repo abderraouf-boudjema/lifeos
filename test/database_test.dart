@@ -16,11 +16,11 @@ void main() {
     await db.close();
   });
 
-  test('schema v10 initializes all 40 tables empty', () async {
+  test('schema v11 initializes all 70 tables empty', () async {
     final summary = await db.loadSummary();
 
-    expect(summary.schemaVersion, 10);
-    expect(summary.tableCounts.length, 40);
+    expect(summary.schemaVersion, 11);
+    expect(summary.tableCounts.length, 70);
     expect(summary.totalRecords, 0);
     expect(
       summary.tableCounts.keys,
@@ -48,7 +48,6 @@ void main() {
         'sync_outbox',
         'prayer_logs',
         'prayer_settings',
-        'prayer_preferences',
         'academic_subjects',
         'academic_resources',
         'study_plans',
@@ -58,6 +57,9 @@ void main() {
         'quran_revision_logs',
         'quran_targets',
         'quran_reading_logs',
+        'quran_sessions',
+        'quran_revision_history',
+        'quran_preferences',
         'health_appointments',
         'health_medications',
         'health_records',
@@ -91,7 +93,7 @@ void main() {
             GoalsCompanion.insert(
               id: goalId,
               lifeAreaId: Value(areaId),
-              title: 'Master computer science fundamentals',
+              title: 'Master Linux and Cybersecurity fundamentals',
               createdAt: now,
               updatedAt: now,
             ),

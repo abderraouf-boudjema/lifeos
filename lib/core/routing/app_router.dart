@@ -11,6 +11,7 @@ import '../../features/goals/presentation/goal_detail_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/health/presentation/health_screen.dart';
+import '../../features/local_assistant/presentation/local_assistant_screen.dart';
 import '../../features/prayer/presentation/prayer_screen.dart';
 import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/quran/presentation/quran_screen.dart';
@@ -108,6 +109,7 @@ Widget _buildScreenFor(AppDestination destination) {
     AppDestination.projects => const ProjectsScreen(),
     AppDestination.studyCenter => const StudyCenterScreen(),
     AppDestination.ambientAudio => const AmbientAudioScreen(),
+    AppDestination.localAssistant => const LocalAssistantScreen(),
     AppDestination.academic => const AcademicScreen(),
     AppDestination.quran => const QuranScreen(),
     AppDestination.prayer => const PrayerScreen(),

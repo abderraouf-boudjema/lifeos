@@ -10,6 +10,8 @@ import '../data/academic_notes_repository.dart';
 import '../data/academic_repository.dart';
 import '../domain/academic_models.dart';
 import '../domain/academic_note_models.dart';
+import '../../learning_engine/presentation/constellation_view.dart';
+import 'widgets/personal_library_view.dart';
 import 'widgets/zettel_graph_view.dart';
 import 'widgets/zettel_vault_view.dart';
 
@@ -115,17 +117,24 @@ class _AcademicScreenState extends ConsumerState<AcademicScreen> {
                           ),
                           const SizedBox(width: 4),
                           _WorkspaceTabPill(
-                            icon: LifeOsIcons.calendar,
-                            label: 'Plans',
+                            icon: LifeOsIcons.star,
+                            label: 'Constellation',
                             selected: _tabIndex == 2,
                             onTap: () => setState(() => _tabIndex = 2),
                           ),
                           const SizedBox(width: 4),
                           _WorkspaceTabPill(
                             icon: LifeOsIcons.resource,
-                            label: 'Resources',
+                            label: 'Library',
                             selected: _tabIndex == 3,
                             onTap: () => setState(() => _tabIndex = 3),
+                          ),
+                          const SizedBox(width: 4),
+                          _WorkspaceTabPill(
+                            icon: LifeOsIcons.calendar,
+                            label: 'Plans',
+                            selected: _tabIndex == 4,
+                            onTap: () => setState(() => _tabIndex = 4),
                           ),
                         ],
                       ),
@@ -198,8 +207,9 @@ class _AcademicScreenState extends ConsumerState<AcademicScreen> {
                     onOpenGraphView: _openGraphView,
                   ),
                   ZettelGraphView(onOpenNote: _openNoteInVault),
+                  const ConstellationView(),
+                  const PersonalLibraryView(),
                   const _PlansTab(),
-                  _ResourcesTab(onOpenNote: _openNoteInVault),
                 ],
               ),
             ),

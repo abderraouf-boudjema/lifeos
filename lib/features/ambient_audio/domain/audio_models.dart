@@ -5,7 +5,7 @@ import '../../../core/theme/design_tokens.dart';
 
 /// Top-level Ambient Audio categories.
 enum AudioCategory {
-  lofi('lofi', 'Lo-fi', 'Instrumental focus music', LifeOsTokens.secondary),
+  lofi('lofi', 'Lo-fi', 'Calm instrumental focus music', LifeOsTokens.secondary),
   quran(
     'quran',
     'Quran',

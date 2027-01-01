@@ -1,4 +1,6 @@
 export 'audio_tables.dart';
+export 'ecosystem_tables.dart';
+export 'fitness_running_tables.dart';
 export 'goals_tables.dart';
 export 'governance_tables.dart';
 export 'life_areas_table.dart';

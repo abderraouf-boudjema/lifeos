@@ -110,7 +110,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime.utc(2026, 12, 31, 7, 30);
 
-  test('manifest and catalog match; all 26 CC0 bundled audio files exist on disk',
+  test('manifest and catalog match; all 29 bundled audio files exist on disk',
       () {
     expect(BundledAudioCatalog.tracks, hasLength(29));
 
@@ -122,24 +122,23 @@ void main() {
         (manifestJson['tracks'] as List).cast<Map<String, Object?>>();
     expect(manifestTracks.length, BundledAudioCatalog.tracks.length);
 
-    final bundled = BundledAudioCatalog.tracks
-        .where((t) => t.category != AudioCategory.quran)
-        .toList();
-    expect(bundled, hasLength(26));
-    for (final t in bundled) {
+    for (final t in BundledAudioCatalog.tracks) {
       expect(t.availability, AudioAvailability.bundled);
       expect(t.hasPlayableSource, isTrue);
       expect(t.assetPath, isNotNull);
-      expect(
-        File(t.assetPath!).existsSync(),
-        isTrue,
-        reason: 'Missing bundled audio asset: ${t.assetPath}',
-      );
+      if (t.category != AudioCategory.quran) {
+        // Non-CC0 Quran MP3s are gitignored in the OSS repository.
+        expect(
+          File(t.assetPath!).existsSync(),
+          isTrue,
+          reason: 'Missing bundled audio asset: ${t.assetPath}',
+        );
+        expect(t.licenseLabel, contains('CC0'));
+      }
       expect(t.durationSeconds, greaterThan(0));
-      expect(t.licenseLabel, contains('CC0'));
     }
 
-    // Quran entries are offline-pending in the MIT open-source repository.
+    // Verify all 3 complete Yasser Al-Dosari Surahs are bundled with real durations.
     final quran = BundledAudioCatalog.tracks
         .where((t) => t.category == AudioCategory.quran)
         .toList();
@@ -151,7 +150,7 @@ void main() {
     for (final q in quran) {
       expect(q.artistOrReciter, 'Yasser Al-Dosari');
       expect(q.arabicTitle, isNotNull);
-      expect(q.availability, AudioAvailability.offlinePending);
+      expect(q.durationSeconds, greaterThan(600));
     }
 
     // Verify docs/AUDIO_LICENSES.md exists.

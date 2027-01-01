@@ -45,11 +45,11 @@ void main() {
         clock: _FixedClock(now),
       );
 
-      final goal = await engine.createGoal(title: 'Complete Calculus Course');
+      final goal = await engine.createGoal(title: 'Complete A-Level Maths');
       final request = await engine.submitChangeRequest(
         goalId: goal.id,
-        patch: const GoalChangePatch(title: 'Complete Calculus & Linear Algebra'),
-        reason: 'Expanding scope for the semester plan.',
+        patch: const GoalChangePatch(title: 'Complete A-Level Maths & Physics'),
+        reason: 'Expanding scope to match summer 2027 plan.',
       );
 
       final review = await reviewsRepo.openOrCreateReview(
@@ -71,8 +71,8 @@ void main() {
         id: review.id,
         summary: 'Strong progress on core foundations.',
         nextMonthPriorities: const [
-          'Finish core chapters',
-          'Update portfolio project',
+          'Finish Mechanics chapters',
+          'Apply to IT roles',
         ],
         status: MonthlyReviewStatus.completed,
         now: now,
@@ -80,7 +80,7 @@ void main() {
 
       final updatedGoal = await goalsRepo.getGoalById(goal.id);
       expect(updatedGoal!.currentVersion, 2);
-      expect(updatedGoal.title, 'Complete Calculus & Linear Algebra');
+      expect(updatedGoal.title, 'Complete A-Level Maths & Physics');
 
       final decided = await goalsRepo.getChangeRequestById(request.id);
       expect(decided!.monthlyReviewId, review.id);
@@ -125,7 +125,7 @@ void main() {
       );
 
       final exported = await BackupService(sourceDb).exportBackup(nowUtc: now);
-      expect(exported.summary.schemaVersion, 10);
+      expect(exported.summary.schemaVersion, 11);
       expect(
         exported.summary.totalRows,
         5,

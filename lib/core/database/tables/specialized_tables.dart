@@ -28,8 +28,22 @@ class AcademicResources extends Table with SyncableTable {
   TextColumn get resourceType => text().withDefault(const Constant('book'))();
   TextColumn get reference => text().withDefault(const Constant(''))();
 
-  /// `planned`, `in_progress`, `completed`.
+  /// `planned`, `in_progress`, `completed`, `paused`, `archived`.
   TextColumn get status => text().withDefault(const Constant('planned'))();
+
+  // Personal Library v10 fields (additive, preserves all legacy records).
+  TextColumn get author => text().withDefault(const Constant(''))();
+  TextColumn get category => text().withDefault(const Constant('General'))();
+  TextColumn get coverColorHex => text().withDefault(const Constant('#6E72EE'))();
+  IntColumn get totalChapters => integer().withDefault(const Constant(0))();
+  IntColumn get completedChapters => integer().withDefault(const Constant(0))();
+  IntColumn get totalPages => integer().withDefault(const Constant(0))();
+  IntColumn get currentPage => integer().withDefault(const Constant(0))();
+  RealColumn get readingProgress => real().withDefault(const Constant(0.0))();
+  TextColumn get projectId => text().nullable()();
+  TextColumn get studySubjectId => text().nullable()();
+  TextColumn get linkedTopicIds => text().withDefault(const Constant('[]'))();
+  TextColumn get linkedNoteIds => text().withDefault(const Constant('[]'))();
 }
 
 @DataClassName('StudyPlanRow')

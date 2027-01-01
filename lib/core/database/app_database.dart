@@ -34,12 +34,10 @@ class DatabaseSummary {
 ///   `academic_note_links`).
 /// - v7: Ambient Audio (`audio_favorites`, `audio_playback_history`,
 ///   `audio_preferences`).
-/// - v8: Offline prayer time calculation (`prayer_preferences`, additive
-///   `adjustment_minutes` and `is_manual_override` on `prayer_settings`).
-/// - v9: Quran Intelligence & Dynamic Memorization (`quran_sessions`,
+/// - v8: Quran Intelligence & Dynamic Memorization (`quran_sessions`,
 ///   `quran_revision_history`, `quran_preferences`, plus additive mastery &
 ///   adaptive scheduling columns on `quran_progress`).
-/// - v10: Persistent Study Forest GLB trees (`study_forest_trees`) linking
+/// - v9: Persistent Study Forest GLB trees (`study_forest_trees`) linking
 ///   real exported `.glb` assets to active, interrupted, and completed study
 ///   sessions.
 @DriftDatabase(
@@ -67,7 +65,6 @@ class DatabaseSummary {
     SyncOutbox,
     PrayerLogs,
     PrayerSettings,
-    PrayerPreferences,
     AcademicSubjects,
     AcademicResources,
     StudyPlans,
@@ -84,13 +81,67 @@ class DatabaseSummary {
     HealthMedications,
     HealthRecords,
     HealthTasks,
+    QuickCaptureItems,
+    DashboardLayouts,
+    StudyWorlds,
+    StudyRegions,
+    StudyTopics,
+    MasteryRecords,
+    StudyGoals,
+    StudyEvents,
+    XpLedger,
+    UserAchievements,
+    TreeGrowthEvents,
+    KnowledgeRelations,
+    StudySpaceItems,
+    ProjectMilestones,
+    BackupRecords,
+    AppNotifications,
+    FitnessActivities,
+    RunningActivities,
+    RunningSplits,
+    GpsPoints,
+    RunningRoutes,
+    TrainingPlans,
+    PlannedWorkouts,
+    TrainingFeedbacks,
+    PersonalRecords,
+    Exercises,
+    WorkoutTemplates,
+    ExerciseSets,
+    BodyMetrics,
+    RecoveryEntries,
+    FitnessGoals,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
+
+  /// Adds [column] to [table] only when it is not already present.
+  ///
+  /// The shipped database may already contain columns from a newer schema
+  /// version while `user_version` still lags behind (for example an in-place
+  /// upgrade that was interrupted mid-flight). `Migrator.addColumn` issues a
+  /// plain `ALTER TABLE ... ADD COLUMN` which fails with "duplicate column
+  /// name" when the column already exists, so these steps must be idempotent
+  /// to converge to the current schema without destroying existing user data.
+  Future<void> addColumnIfMissing(
+    Migrator m,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final existing = await m.database.customSelect(
+      "PRAGMA table_info('${table.actualTableName}')",
+    ).get();
+    final hasColumn =
+        existing.any((row) => row.read<String>('name') == column.name);
+    if (!hasColumn) {
+      await m.addColumn(table, column);
+    }
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,15 +173,35 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.createTable(studySubjects);
-        await m.addColumn(studySessions, studySessions.subjectId);
-        await m.addColumn(studySessions, studySessions.timerMode);
-        await m.addColumn(studySessions, studySessions.status);
-        await m.addColumn(studySessions, studySessions.actualStudySeconds);
-        await m.addColumn(studySessions, studySessions.breakSeconds);
-        await m.addColumn(studySessions, studySessions.pomodoroRound);
-        await m.addColumn(studySessions, studySessions.completedRounds);
-        await m.addColumn(studySessions, studySessions.phaseStartedAt);
-        await m.addColumn(studySessions, studySessions.plannedPhaseSeconds);
+        await addColumnIfMissing(m, studySessions, studySessions.subjectId);
+        await addColumnIfMissing(m, studySessions, studySessions.timerMode);
+        await addColumnIfMissing(m, studySessions, studySessions.status);
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.actualStudySeconds,
+        );
+        await addColumnIfMissing(m, studySessions, studySessions.breakSeconds);
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.pomodoroRound,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.completedRounds,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.phaseStartedAt,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.plannedPhaseSeconds,
+        );
         await m.createTable(studyPauses);
         await m.createTable(studyPreferences);
         await customStatement(
@@ -158,29 +229,16 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(audioPreferences);
       }
       if (from < 8) {
-        await m.createTable(prayerPreferences);
-        await m.addColumn(prayerSettings, prayerSettings.adjustmentMinutes);
-        await m.addColumn(prayerSettings, prayerSettings.isManualOverride);
-        // Preserve every existing user-saved prayer time as a manual override.
-        await customStatement(
-          'UPDATE prayer_settings SET is_manual_override = 1',
-        );
-      }
-      if (from < 9) {
-        await m.addColumn(quranProgress, quranProgress.masteryLevel);
-        await m.addColumn(quranProgress, quranProgress.edition);
-        await m.addColumn(quranProgress, quranProgress.startedAt);
-        await m.addColumn(quranProgress, quranProgress.completedAt);
-        await m.addColumn(quranProgress, quranProgress.nextRevisionAt);
-        await m.addColumn(quranProgress, quranProgress.intervalDays);
-        await m.addColumn(quranProgress, quranProgress.revisionCount);
+        await addColumnIfMissing(m, quranProgress, quranProgress.masteryLevel);
+        await addColumnIfMissing(m, quranProgress, quranProgress.edition);
+        await addColumnIfMissing(m, quranProgress, quranProgress.startedAt);
+        await addColumnIfMissing(m, quranProgress, quranProgress.completedAt);
+        await addColumnIfMissing(m, quranProgress, quranProgress.nextRevisionAt);
+        await addColumnIfMissing(m, quranProgress, quranProgress.intervalDays);
+        await addColumnIfMissing(m, quranProgress, quranProgress.revisionCount);
         await m.createTable(quranSessions);
         await m.createTable(quranRevisionHistory);
         await m.createTable(quranPreferences);
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS idx_quran_progress_next_rev '
-          'ON quran_progress (next_revision_at)',
-        );
         // Backfill mastery_level & timestamps cleanly from existing records.
         await customStatement(
           'UPDATE quran_progress SET '
@@ -192,7 +250,7 @@ class AppDatabase extends _$AppDatabase {
           "completed_at = CASE WHEN status = 'memorized' THEN updated_at ELSE NULL END",
         );
       }
-      if (from < 10) {
+      if (from < 9) {
         await m.createTable(studyForestTrees);
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_study_forest_trees_session_id '
@@ -240,6 +298,138 @@ class AppDatabase extends _$AppDatabase {
           FROM study_sessions
           WHERE deleted_at IS NULL
         ''');
+      }
+      if (from < 10) {
+        await addColumnIfMissing(m, studySessions, studySessions.topicId);
+        await addColumnIfMissing(m, studySessions, studySessions.resourceId);
+        await addColumnIfMissing(m, studySessions, studySessions.taskId);
+        await addColumnIfMissing(m, studySessions, studySessions.sessionType);
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.targetDurationMinutes,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.exercisesSolved,
+        );
+        await addColumnIfMissing(m, studySessions, studySessions.pagesRead);
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.concentrationRating,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.distractionCount,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.focusEnvironment,
+        );
+        await addColumnIfMissing(
+          m,
+          studySessions,
+          studySessions.selectedTreeSpecies,
+        );
+
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.author,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.category,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.coverColorHex,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.totalChapters,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.completedChapters,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.totalPages,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.currentPage,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.readingProgress,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.projectId,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.studySubjectId,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.linkedTopicIds,
+        );
+        await addColumnIfMissing(
+          m,
+          academicResources,
+          academicResources.linkedNoteIds,
+        );
+
+        await m.createTable(quickCaptureItems);
+        await m.createTable(dashboardLayouts);
+        await m.createTable(studyWorlds);
+        await m.createTable(studyRegions);
+        await m.createTable(studyTopics);
+        await m.createTable(masteryRecords);
+        await m.createTable(studyGoals);
+        await m.createTable(studyEvents);
+        await m.createTable(xpLedger);
+        await m.createTable(userAchievements);
+        await m.createTable(treeGrowthEvents);
+        await m.createTable(knowledgeRelations);
+        await m.createTable(studySpaceItems);
+        await m.createTable(projectMilestones);
+        await m.createTable(backupRecords);
+        await m.createTable(appNotifications);
+      }
+      if (from < 11) {
+        await m.createTable(fitnessActivities);
+        await m.createTable(runningActivities);
+        await m.createTable(runningSplits);
+        await m.createTable(gpsPoints);
+        await m.createTable(runningRoutes);
+        await m.createTable(trainingPlans);
+        await m.createTable(plannedWorkouts);
+        await m.createTable(trainingFeedbacks);
+        await m.createTable(personalRecords);
+        await m.createTable(exercises);
+        await m.createTable(workoutTemplates);
+        await m.createTable(exerciseSets);
+        await m.createTable(bodyMetrics);
+        await m.createTable(recoveryEntries);
+        await m.createTable(fitnessGoals);
       }
     },
     beforeOpen: (OpeningDetails details) async {
@@ -368,7 +558,6 @@ class AppDatabase extends _$AppDatabase {
       'sync_outbox': 'sync_outbox',
       'prayer_logs': 'prayer_logs',
       'prayer_settings': 'prayer_settings',
-      'prayer_preferences': 'prayer_preferences',
       'academic_subjects': 'academic_subjects',
       'academic_resources': 'academic_resources',
       'study_plans': 'study_plans',
@@ -385,6 +574,37 @@ class AppDatabase extends _$AppDatabase {
       'health_medications': 'health_medications',
       'health_records': 'health_records',
       'health_tasks': 'health_tasks',
+      'quick_capture_items': 'quick_capture_items',
+      'dashboard_layouts': 'dashboard_layouts',
+      'study_worlds': 'study_worlds',
+      'study_regions': 'study_regions',
+      'study_topics': 'study_topics',
+      'mastery_records': 'mastery_records',
+      'study_goals': 'study_goals',
+      'study_events': 'study_events',
+      'xp_ledger': 'xp_ledger',
+      'user_achievements': 'user_achievements',
+      'tree_growth_events': 'tree_growth_events',
+      'knowledge_relations': 'knowledge_relations',
+      'study_space_items': 'study_space_items',
+      'project_milestones': 'project_milestones',
+      'backup_records': 'backup_records',
+      'app_notifications': 'app_notifications',
+      'fitness_activities': 'fitness_activities',
+      'running_activities': 'running_activities',
+      'running_splits': 'running_splits',
+      'gps_points': 'gps_points',
+      'running_routes': 'running_routes',
+      'training_plans': 'training_plans',
+      'planned_workouts': 'planned_workouts',
+      'training_feedbacks': 'training_feedbacks',
+      'personal_records': 'personal_records',
+      'exercises': 'exercises',
+      'workout_templates': 'workout_templates',
+      'exercise_sets': 'exercise_sets',
+      'body_metrics': 'body_metrics',
+      'recovery_entries': 'recovery_entries',
+      'fitness_goals': 'fitness_goals',
     };
 
     final counts = <String, int>{};

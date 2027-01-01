@@ -25,6 +25,7 @@ final class LifeOsIcons {
   static const IconData reviews = LucideIcons.chartNoAxesCombined;
   static const IconData settings = LucideIcons.settings2;
   static const IconData apps = LucideIcons.layoutGrid;
+  static const IconData assistant = LucideIcons.bot;
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // Actions & Navigation Chrome

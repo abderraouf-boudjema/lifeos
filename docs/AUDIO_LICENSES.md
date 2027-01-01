@@ -70,12 +70,16 @@ No recording is bundled unless its redistribution rights are explicitly verified
 
 ---
 
-## Offline-Pending — Quran Recitations (`assets/audio/quran/yasser_al_dosari/`)
+## Included (Personal Non-Commercial Offline Use) — Quran Recitations (`assets/audio/quran/yasser_al_dosari/`)
 
-No Quran MP3 recordings are bundled in this MIT open-source repository because formal CC0 / open redistribution permission deeds from the rights holders could not be independently verified.
+### Source: MP3Quran.net Official API (`reciter=92`)
+- **Reciter:** Sheikh **Yasser Al-Dosari** (Hafs 'an 'Asim — Murattal)
+- **Server:** `https://cdn.mp3quran.net/audio/yasser-dosari/r1/`
+- **Processing:** Re-encoded to 64 kbps mono 24 kHz MP3 with `ffmpeg` for clear speech and compact offline bundle size (29 MB total for all three complete Surahs).
+- **License & Redistribution Note:** Free non-commercial listening/sharing (*sadaqah jariyah*) via MP3Quran.net. **Not CC0 public domain** — copyright in the recordings remains with the reciter and original producers. Bundled locally at the user's explicit request for personal, offline, non-commercial use. Verify explicit written redistribution permission before commercial use or public redistribution.
 
-Users who wish to play these complete Surahs offline can place their own legally authorized recordings locally (no rebuild required on Linux):
-
-- `~/Documents/lifeos_audio/quran/yasser_al_dosari/028_al_qasas.mp3` — Surah Al-Qasas (القصص, #28)
-- `~/Documents/lifeos_audio/quran/yasser_al_dosari/023_al_muminun.mp3` — Surah Al-Mu'minun (المؤمنون, #23)
-- `~/Documents/lifeos_audio/quran/yasser_al_dosari/015_al_hijr.mp3` — Surah Al-Hijr (الحجر, #15)
+| UUID | Surah | Arabic | Number | File | Duration | Source URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `7a4c2f10-0401-4a2b-9c3d-000000000028` | Surah Al-Qasas | القصص | 28 | `assets/audio/quran/yasser_al_dosari/028_al_qasas.mp3` | 1603s (26:43) | https://cdn.mp3quran.net/audio/yasser-dosari/r1/028.mp3 |
+| `7a4c2f10-0402-4a2b-9c3d-000000000023` | Surah Al-Mu'minun | المؤمنون | 23 | `assets/audio/quran/yasser_al_dosari/023_al_muminun.mp3` | 1256s (20:56) | https://cdn.mp3quran.net/audio/yasser-dosari/r1/023.mp3 |
+| `7a4c2f10-0403-4a2b-9c3d-000000000015` | Surah Al-Hijr | الحجر | 15 | `assets/audio/quran/yasser_al_dosari/015_al_hijr.mp3` | 817s (13:37) | https://cdn.mp3quran.net/audio/yasser-dosari/r1/015.mp3 |

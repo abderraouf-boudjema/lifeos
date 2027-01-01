@@ -402,12 +402,12 @@
       "surahName": "Al-Qasas",
       "collection": "Hafs 'an 'Asim — Murattal",
       "assetPath": "assets/audio/quran/yasser_al_dosari/028_al_qasas.mp3",
-      "durationSeconds": 0,
-      "license": "Not bundled (redistribution rights not CC0; supply authorized file locally)",
+      "durationSeconds": 1603,
+      "license": "Free non-commercial sharing (MP3Quran.net; copyright remains with reciter/producers)",
       "source": "MP3Quran.net official API (reciter=92)",
       "sourceUrl": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/028.mp3",
-      "attribution": "Sheikh Yasser Al-Dosari",
-      "availability": "offline_pending"
+      "attribution": "Sheikh Yasser Al-Dosari · MP3Quran.net",
+      "availability": "bundled"
     },
     {
       "id": "7a4c2f10-0402-4a2b-9c3d-000000000023",
@@ -419,12 +419,12 @@
       "surahName": "Al-Mu'minun",
       "collection": "Hafs 'an 'Asim — Murattal",
       "assetPath": "assets/audio/quran/yasser_al_dosari/023_al_muminun.mp3",
-      "durationSeconds": 0,
-      "license": "Not bundled (redistribution rights not CC0; supply authorized file locally)",
+      "durationSeconds": 1256,
+      "license": "Free non-commercial sharing (MP3Quran.net; copyright remains with reciter/producers)",
       "source": "MP3Quran.net official API (reciter=92)",
       "sourceUrl": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/023.mp3",
-      "attribution": "Sheikh Yasser Al-Dosari",
-      "availability": "offline_pending"
+      "attribution": "Sheikh Yasser Al-Dosari · MP3Quran.net",
+      "availability": "bundled"
     },
     {
       "id": "7a4c2f10-0403-4a2b-9c3d-000000000015",
@@ -436,12 +436,12 @@
       "surahName": "Al-Hijr",
       "collection": "Hafs 'an 'Asim — Murattal",
       "assetPath": "assets/audio/quran/yasser_al_dosari/015_al_hijr.mp3",
-      "durationSeconds": 0,
-      "license": "Not bundled (redistribution rights not CC0; supply authorized file locally)",
+      "durationSeconds": 817,
+      "license": "Free non-commercial sharing (MP3Quran.net; copyright remains with reciter/producers)",
       "source": "MP3Quran.net official API (reciter=92)",
       "sourceUrl": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/015.mp3",
-      "attribution": "Sheikh Yasser Al-Dosari",
-      "availability": "offline_pending"
+      "attribution": "Sheikh Yasser Al-Dosari · MP3Quran.net",
+      "availability": "bundled"
     }
   ]
 }

@@ -10,7 +10,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/widgets/lifeos_widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../local_assistant/presentation/widgets/ai_settings_section.dart';
 import '../../prayer/data/prayer_providers.dart';
+import 'backup_center_section.dart';
+import 'linux_desktop_section.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -63,16 +66,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _syncReminders() async {
-    final repo = ref.read(prayerRepositoryProvider);
-    final settings = await repo.watchSettings().first;
-    final prefs = await repo.watchLocationPreferences().first;
+    final settings = await ref
+        .read(prayerRepositoryProvider)
+        .watchSettings()
+        .first;
     final message = await ref
         .read(notificationServiceProvider)
-        .schedulePrayerReminders(
-          prefs: prefs,
-          settings: settings,
-          nowLocal: DateTime.now(),
-        );
+        .syncPrayerReminderPreferences(settings);
     if (mounted) {
       setState(() => _statusMessage = message);
     }
@@ -159,9 +159,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: LifeOsTokens.spaceMd),
+            const BackupCenterSection(),
+            const SizedBox(height: LifeOsTokens.spaceMd),
+            const LinuxDesktopSection(),
+            const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
-              title: 'Versioned local backup',
-              subtitle: l10n.settingsBackupSubtitle,
+              title: 'Plaintext JSON Backup (Legacy)',
+              subtitle: 'Export or restore all SQLite tables as unencrypted JSON',
               icon: LifeOsIcons.download,
               iconColor: surfaces.accentPrimary,
               child: Column(
@@ -193,7 +197,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
-              title: l10n.settingsRemindersTitle,
+              title: 'Gentle opt-in reminders',
               subtitle: 'Notifications',
               icon: LifeOsIcons.bell,
               iconColor: LifeOsTokens.accentPrayer,
@@ -201,7 +205,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ref.watch(notificationServiceProvider).platformSupportNotice,
+                    'LifeOS never sends noisy or guilt-based notifications. Sync applies only the prayer reminders you explicitly enabled.',
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: LifeOsTokens.spaceMd),
@@ -213,6 +217,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: LifeOsTokens.spaceMd),
+            const AiSettingsSection(),
             const SizedBox(height: LifeOsTokens.spaceMd),
             DashboardCard(
               title: l10n.settingsPrivacyTitle,
@@ -318,11 +324,10 @@ class _RestoreBackupDialogState extends ConsumerState<_RestoreBackupDialog> {
   @override
   Widget build(BuildContext context) {
     final surfaces = LifeOsSurfaceColors.of(context);
-    final l10n = AppLocalizations.of(context);
 
     return CustomDialog(
       title: 'Restore from JSON backup',
-      subtitle: l10n.settingsRestoreSubtitle,
+      subtitle: 'Atomically validates schema version before restoring.',
       icon: LifeOsIcons.refresh,
       maxWidth: 520,
       actions: [
